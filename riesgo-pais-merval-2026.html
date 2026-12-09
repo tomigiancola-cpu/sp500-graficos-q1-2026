@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riesgo país, Merval y dólar en 2026</title>
+<style>
+  :root{
+    color-scheme:light;
+    --navy:#0F2A4A; --ink:#1A1A1A; --ink2:#4A4F57; --ink3:#7A808A;
+    --grid:#E3E6EA; --axis:#9AA1AB; --bg:#FFFFFF; --band:#F5F7F9;
+    --pos:#2F7D4F; --neg:#C0392B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Roboto","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 18px 28px}
+  .topbar{display:flex;align-items:center;gap:10px;border-top:4px solid var(--navy);padding-top:10px}
+  .tag{background:var(--navy);width:34px;height:10px}
+  .kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700}
+  h1{font-size:24px;line-height:1.2;margin:10px 0 14px;font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .kpi{font:inherit;text-align:left;color:inherit;background:#fff;border:0;border-top:3px solid var(--c);padding:8px 8px;cursor:pointer;border-radius:0 0 4px 4px;transition:background .12s}
+  .kpi:hover{background:#F7F9FB}
+  .kpi.on{background:#F2F5F8}
+  .kpi .n{font-size:13px;color:var(--ink2);font-weight:500}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kpi .s{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .kpi .s b.up{color:var(--pos)} .kpi .s b.dn{color:var(--neg)}
+  .picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px}
+  .plabel{font-size:13px;font-weight:700;min-width:120px}
+  .seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:6px;overflow:hidden;max-width:100%}
+  .seg button{font:inherit;font-size:13.5px;font-weight:500;padding:8px 13px;min-height:40px;border:0;background:#fff;color:var(--navy);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .seg button+button{border-left:1.5px solid var(--navy)}
+  .seg button:hover{background:#EEF2F7}
+  .seg button.on{background:var(--navy);color:#fff}
+  .seg button i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;display:inline-block;flex:none}
+  .seg button.on i{background:#fff}
+  .seg button:focus-visible{outline:2px solid #2B93B8;outline-offset:-3px}
+  .seg.small{border-width:1px;border-color:var(--axis);border-radius:5px}
+  .seg.small button{min-height:32px;padding:5px 11px;font-size:12.5px;color:var(--ink2)}
+  .seg.small button+button{border-left:1px solid var(--axis)}
+  .seg.small button.on{background:var(--ink2);color:#fff}
+  .sub{font-size:13px;color:var(--ink2);margin:4px 0 6px}
+  .chart{position:relative;width:100%}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .tt{position:absolute;pointer-events:none;background:#fff;border:1px solid #CDD2D8;border-radius:4px;
+      box-shadow:0 2px 8px rgba(0,0,0,.12);padding:8px 10px;font-size:12.5px;min-width:200px;opacity:0;transition:opacity .08s;z-index:3}
+  .tt .d{font-weight:700;margin-bottom:4px}
+  .tt .r{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;line-height:1.55}
+  .tt .r span:first-child{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+  .tt .r i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+  .tt .r b{font-weight:600}
+  .tt .m{font-size:11.5px;color:var(--ink3)}
+  .tt b.up{color:var(--pos)} .tt b.dn{color:var(--neg)}
+  .tt .nd{font-size:11.5px;color:var(--ink3);font-style:italic}
+  .hint{font-size:12px;color:var(--ink3);margin:6px 0 0}
+  .note{font-size:12px;color:var(--ink3);line-height:1.45;margin-top:18px;border-top:1px solid var(--grid);padding-top:8px}
+  .note b{color:var(--ink2);font-weight:600}
+  @media (max-width:560px){
+    h1{font-size:20px}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kpi .v{font-size:19px}
+    .plabel{min-width:0}
+    .seg{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .seg button{justify-content:center;padding:8px 6px;font-size:12.5px}
+    .seg button+button{border-left:0}
+    .seg button:nth-child(even){border-left:1.5px solid var(--navy)}
+    .seg button:nth-child(n+3){border-top:1.5px solid var(--navy)}
+    .seg button i{display:none}
+    .seg.small{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .seg.small button:nth-child(n){border-top:0;border-left:1px solid var(--axis)}
+    .seg.small button:first-child{border-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><div class="tag"></div><div class="kicker">Mercados · Argentina</div></div>
+  <h1 id="h1"></h1>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="picker">
+    <span class="plabel">Ver en el gráfico:</span>
+    <div class="seg" id="seg" role="tablist" aria-label="Indicador del gráfico"></div>
+  </div>
+  <div class="picker">
+    <span class="plabel">Período:</span>
+    <div class="seg small" id="per" role="group" aria-label="Período"></div>
+  </div>
+  <p class="sub" id="sub"></p>
+  <div class="chart" id="w1"><svg id="c1" aria-label="Evolución diaria del indicador seleccionado en 2026"></svg><div class="tt" id="t1"></div></div>
+  <p class="hint">Pasá el cursor (o tocá) sobre el gráfico para ver el dato de cada día. Las franjas grises separan los <span id="unit">meses</span>.</p>
+
+  <div class="note">
+    <b>Fuente:</b> J.P. Morgan (riesgo país) y BYMA (S&amp;P Merval). Datos al <span id="asof"></span>.
+    La variación del Merval se calcula encadenando los cierres diarios, porque desde el 19 de octubre la serie cambia de escala.
+  </div>
+</div>
+
+<script>
+{
+// [fecha, riesgo país (pb), Merval $ (índice 100 = 31/12/2025), Merval u$s (idem), dólar CCL, Merval $ nivel informado, Merval u$s nivel informado]
+const ROWS=[["2025-12-31",569.0,100,100,1521.49,3053019.72,2006.6],["2026-01-02",557.0,102.4,100.8,1545.64,3126292.19,2022.65],["2026-01-05",563.0,102.5279,101.2371,1540.89,3130196.92,2031.42],["2026-01-06",562.0,101.9442,100.7267,1539.88,3112376.81,2021.18],["2026-01-07",575.0,98.7205,97.9683,1533.17,3013957.34,1965.83],["2026-01-08",579.0,100.716,100.0958,1530.92,3074879.73,2008.52],["2026-01-09",566.0,101.1936,100.7058,1528.86,3089461.07,2020.76],["2026-01-12",577.0,100.7837,100.3301,1528.37,3076946.7,2013.22],["2026-01-13",581.0,99.4521,99.3981,1522.32,3036292.52,1994.52],["2026-01-14",586.0,96.6293,96.2002,1528.28,2950111.29,1930.35],["2026-01-15",571.0,95.8634,96.254,1515.32,2926727.13,1931.43],["2026-01-16",564.0,96.0764,96.1877,1519.73,2933230.04,1930.1],["2026-01-19",566.0,95.413,95.9719,1512.63,2912976.29,1925.77],["2026-01-20",570.0,96.3666,98.8265,1483.62,2942091.46,1983.05],["2026-01-21",562.0,99.821,100.8264,1506.32,3047553.39,2023.18],["2026-01-22",546.0,100.4394,101.5924,1504.22,3066434.82,2038.55],["2026-01-23",526.0,101.327,102.2492,1507.77,3093534.4,2051.73],["2026-01-26",513.0,102.5633,102.909,1516.38,3131276.98,2064.97],["2026-01-27",494.0,106.2659,107.4615,1504.56,3244319.97,2156.32],["2026-01-28",484.0,105.8203,107.5228,1497.4,3230714.02,2157.55],["2026-01-29",492.0,105.1825,105.6156,1515.25,3211242.22,2119.28],["2026-01-30",496.0,104.7997,106.7439,1493.78,3199553.98,2141.92],["2026-02-02",495.0,101.7574,103.5773,1494.76,3106672.19,2078.38],["2026-02-03",503.0,99.5258,101.4224,1493.04,3038541.17,2035.14],["2026-02-04",502.0,98.7851,100.3301,1498.06,3015927.37,2013.22],["2026-02-05",516.0,96.0635,96.9995,1506.81,2932837.44,1946.39],["2026-02-06",512.0,97.5139,99.7061,1488.04,2977118.6,2000.7],["2026-02-09",502.0,97.499,100.2284,1480.06,2976663.79,2011.18],["2026-02-10",507.0,100.2485,103.2215,1477.67,3060605.62,2071.24],["2026-02-11",506.0,98.8412,101.8994,1475.83,3017641.26,2044.71],["2026-02-12",514.0,93.4085,95.9615,1481.01,2851779.79,1925.56],["2026-02-13",519.0,92.2407,95.2732,1473.06,2816127.94,1911.75],["2026-02-17",511.0,null,null,null,null,null],["2026-02-18",515.0,89.1961,93.8061,1446.72,2723175.02,1882.31],["2026-02-19",524.0,92.9934,97.8089,1446.58,2839106.0,1962.63],["2026-02-20",519.0,94.1117,99.4549,1439.75,2873248.32,1995.66],["2026-02-23",537.0,90.5025,95.0609,1448.53,2763058.7,1907.49],["2026-02-24",545.0,92.1191,97.4949,1437.6,2812414.0,1956.33],["2026-02-25",545.0,91.7084,95.2069,1465.58,2799876.06,1910.42],["2026-02-26",554.0,90.2195,92.7411,1480.12,2754419.39,1860.94],["2026-02-27",572.0,86.5407,90.1686,1460.27,2642105.38,1809.32],["2026-03-02",567.0,85.2629,88.3421,1468.46,2603094.11,1772.67],["2026-03-03",573.0,85.0641,87.2432,1483.49,2597025.1,1750.62],["2026-03-04",534.0,84.5055,87.3947,1471.19,2579970.37,1753.66],["2026-03-05",546.0,84.203,87.3329,1466.96,2570733.32,1752.42],["2026-03-06",575.0,86.017,88.4821,1479.1,2626114.83,1775.48],["2026-03-09",583.0,86.2358,89.0353,1473.65,2632795.13,1786.58],["2026-03-10",556.0,88.4454,92.0125,1462.51,2700255.25,1846.32],["2026-03-11",553.0,90.7506,94.8157,1456.26,2770634.71,1902.57],["2026-03-12",561.0,88.2871,92.1764,1457.29,2695423.7,1849.61],["2026-03-13",584.0,86.5564,89.6194,1469.49,2642584.17,1798.3],["2026-03-16",601.0,85.3696,88.1253,1473.91,2606350.94,1768.32],["2026-03-17",587.0,87.2267,90.2757,1470.1,2663049.12,1811.47],["2026-03-18",610.0,88.2369,91.2669,1470.98,2693891.16,1831.36],["2026-03-19",602.0,90.6867,93.9446,1468.73,2768681.5,1885.09],["2026-03-20",633.0,89.2666,91.546,1483.61,2725326.3,1836.96],["2026-03-23",600.0,90.9927,94.1499,1470.47,2778025.0,1889.21],["2026-03-24",603.0,null,null,null,null,null],["2026-03-25",595.0,91.8866,95.813,1459.14,2805316.38,1922.58],["2026-03-26",585.0,90.7092,95.3176,1447.93,2769368.97,1912.64],["2026-03-27",615.0,91.5109,94.4559,1474.05,2793846.44,1895.35],["2026-03-30",637.0,93.8662,96.097,1486.17,2865753.48,1928.28],["2026-03-31",617.0,98.1907,101.3303,1474.35,2997780.34,2033.29],["2026-04-01",612.0,98.2418,100.3525,1489.49,2999341.73,2013.67],["2026-04-06",611.0,98.468,101.1718,1480.83,3006247.75,2030.11],["2026-04-07",610.0,97.3669,99.7385,1485.31,2972629.43,2001.35],["2026-04-08",570.0,98.6297,101.4738,1478.85,3011185.67,2036.17],["2026-04-09",557.0,98.2505,101.1852,1477.36,2999607.52,2030.38],["2026-04-10",553.0,98.2231,101.4244,1473.47,2998770.0,2035.18],["2026-04-13",528.0,97.9942,101.6278,1467.09,2991781.5,2039.26],["2026-04-14",525.0,96.6464,99.9862,1470.67,2950634.5,2006.32],["2026-04-15",527.0,95.5739,100.1482,1452.0,2917888.75,2009.57],["2026-04-16",518.0,95.7686,100.2702,1453.18,2923833.25,2012.02],["2026-04-17",519.0,94.6337,98.4682,1462.24,2889185.31,1975.86],["2026-04-20",526.0,96.0263,100.2533,1457.34,2931701.25,2011.68],["2026-04-21",531.0,96.3014,99.5466,1471.89,2940100.33,1997.5],["2026-04-22",532.0,94.9451,98.0526,1473.27,2898691.74,1967.52],["2026-04-23",549.0,92.7557,95.5787,1476.55,2831848.54,1917.88],["2026-04-24",557.0,93.0484,94.5008,1498.11,2840787.5,1896.25],["2026-04-27",582.0,93.8827,93.8265,1522.4,2866257.0,1882.72],["2026-04-28",589.0,93.9909,95.358,1499.68,2869560.25,1913.45],["2026-04-29",573.0,92.9845,95.0031,1489.16,2838834.75,1906.33],["2026-04-30",567.0,92.7885,94.0702,1500.76,2832850.99,1887.61],["2026-05-01",539.0,null,null,null,null,null],["2026-05-04",555.0,90.6361,92.1196,1496.99,2767136.5,1848.47],["2026-05-05",554.0,90.3779,92.8836,1480.45,2759256.5,1863.8],["2026-05-06",514.0,93.6585,96.1678,1481.79,2859413.63,1929.7],["2026-05-07",523.0,92.8354,95.1322,1484.76,2834283.25,1908.92],["2026-05-08",510.0,90.7012,92.8532,1486.23,2769126.75,1863.19],["2026-05-11",496.0,92.7973,95.4123,1479.79,2833120.0,1914.54],["2026-05-12",511.0,91.483,94.3219,1475.7,2792993.25,1892.66],["2026-05-13",520.0,89.6933,92.0025,1483.3,2738354.5,1846.12],["2026-05-14",525.0,89.9866,92.4446,1481.04,2747310.05,1854.99],["2026-05-15",538.0,88.6948,90.6988,1487.87,2707868.8,1819.96],["2026-05-18",543.0,92.2446,94.419,1486.45,2816245.26,1894.61],["2026-05-19",547.0,90.8848,92.776,1490.48,2774731.25,1861.64],["2026-05-20",532.0,91.3364,93.1971,1491.11,2788517.13,1870.09],["2026-05-21",519.0,94.2489,96.8406,1480.77,2877438.5,1943.2],["2026-05-22",514.0,93.2264,95.358,1487.48,2846220.2,1913.45],["2026-05-26",508.0,95.7857,97.8796,1488.94,2924355.75,1964.05],["2026-05-27",500.0,100.6221,103.6551,1476.97,3072011.04,2079.94],["2026-05-28",494.0,101.1948,103.6456,1485.51,3089496.72,2079.75],["2026-05-29",493.0,103.7139,106.0631,1487.79,3166406.5,2128.26],["2026-06-01",490.0,106.2157,108.39,1490.97,3242787.5,2174.95],["2026-06-02",488.0,105.609,106.7728,1504.91,3224263.75,2142.5],["2026-06-03",492.0,103.6415,104.1041,1514.73,3164196.01,2088.95],["2026-06-04",486.0,103.9794,104.4091,1515.23,3174511.37,2095.07],["2026-06-05",499.0,101.0349,101.6716,1511.96,3084616.75,2040.14],["2026-06-08",494.0,101.9327,101.5934,1526.57,3112024.25,2038.57],["2026-06-09",498.0,103.2003,103.4896,1517.24,3150726.8,2076.62],["2026-06-10",503.0,103.2797,104.1749,1508.42,3153149.95,2090.37],["2026-06-11",443.0,109.8259,111.874,1493.64,3353007.69,2244.86],["2026-06-12",437.0,109.8161,111.9537,1492.44,3352707.5,2246.46],["2026-06-15",425.0,null,null,null,null,null],["2026-06-16",430.0,106.6061,108.4837,1495.16,3254705.5,2176.83],["2026-06-17",435.0,107.8238,109.0059,1504.99,3291882.74,2187.31],["2026-06-18",429.0,109.1839,110.1402,1508.28,3333406.84,2210.07],["2026-06-19",null,107.8054,110.1327,1489.34,3291321.5,2209.92],["2026-06-22",421.0,107.3531,106.7663,1529.85,3277511.73,2142.37],["2026-06-23",433.0,106.4005,104.2182,1553.35,3248427.85,2091.24],["2026-06-24",437.0,101.8824,98.0825,1580.44,3110490.18,1968.12],["2026-06-25",437.0,101.41,99.7799,1546.35,3096067.5,2002.18],["2026-06-26",437.0,102.3056,100.9779,1541.5,3123411.2,2026.22],["2026-06-29",431.0,103.9721,101.7494,1554.73,3174288.81,2041.7],["2026-06-30",426.0,103.786,101.3721,1557.72,3168607.38,2034.13],["2026-07-01",421.0,102.2547,99.281,1567.06,3121855.0,1992.17],["2026-07-02",415.0,103.4088,99.8666,1575.46,3157091.24,2003.92],["2026-07-03",null,104.7127,99.8103,1596.22,3196899.75,2002.79],["2026-07-06",408.0,107.0075,103.5474,1572.33,3266959.39,2077.78],["2026-07-07",405.0,105.6003,102.1256,1573.26,3223997.5,2049.25],["2026-07-08",408.0,104.8958,100.8718,1582.19,3202489.5,2024.09],["2026-07-09",404.0,null,null,null,null,null],["2026-07-10",402.0,107.4419,104.7445,1560.67,3280223.5,2101.8],["2026-07-13",405.0,105.9703,102.8238,1568.05,3235294.75,2063.26],["2026-07-14",410.0,105.7747,103.3576,1557.07,3229323.46,2073.97],["2026-07-15",404.0,107.803,105.1457,1559.94,3291246.06,2109.85],["2026-07-16",410.0,104.3314,101.2769,1567.38,3185257.36,2032.22],["2026-07-17",419.0,104.8121,100.7397,1570.83,3199934.5,2021.44],["2026-07-20",416.0,105.589,102.1471,1572.76,3223652.0,2049.68],["2026-07-21",421.0,107.4994,104.4923,1565.28,3281979.17,2096.74],["2026-07-22",410.0,110.7026,107.636,1564.84,3379771.44,2159.82],["2026-07-23",437.0,108.7291,104.3174,1585.84,3319521.5,2093.23],["2026-07-24",437.0,108.6648,103.3316,1600.02,3317556.38,2073.45],["2026-07-27",439.0,107.8681,103.3092,1597.02,3293233.02,2073.0],["2026-07-28",441.0,106.345,101.1155,1600.18,3246734.9,2028.98],["2026-07-29",445.0,105.8986,101.1917,1585.68,3233105.25,2030.51],["2026-07-30",441.0,108.2508,105.2065,1556.73,3304917.79,2111.07],["2026-07-31",430.0,107.8055,104.0742,1576.04,3291322.63,2088.35],["2026-08-03",411.0,107.2526,103.219,1580.95,3274443.21,2071.19],["2026-08-04",421.0,104.453,100.3624,1583.5,3188970.55,2013.87],["2026-08-05",428.0,103.3839,99.4838,1581.14,3156331.8,1996.24],["2026-08-06",446.0,101.5628,99.0926,1559.42,3100731.81,1988.39],["2026-08-07",451.0,101.1059,97.2118,1582.44,3086784.54,1950.65],["2026-08-10",465.0,102.2615,98.1722,1584.87,3122064.44,1969.92],["2026-08-11",466.0,98.9998,93.5335,1610.41,3022484.54,1876.84],["2026-08-12",471.0,98.2476,94.3019,1585.15,2999520.0,1892.26],["2026-08-13",472.0,98.2824,94.6254,1580.29,3000582.25,1898.75],["2026-08-14",480.0,96.5388,93.0182,1579.08,2947349.15,1866.5],["2026-08-17",489.0,null,null,null,null,null],["2026-08-18",511.0,94.7145,91.3691,1577.2,2891651.0,1833.41],["2026-08-19",517.0,94.559,91.412,1573.87,2886904.2,1834.27],["2026-08-20",532.0,94.2002,90.5558,1582.72,2875949.5,1817.09],["2026-08-21",505.0,95.4197,91.0043,1595.31,2913183.5,1826.09],["2026-08-24",509.0,97.8069,92.9908,1600.29,2986064.21,1865.95],["2026-08-25",512.0,98.5591,93.8021,1598.65,3009028.71,1882.23],["2026-08-26",517.0,99.0813,94.123,1601.64,3024971.0,1888.67],["2026-08-27",509.0,98.303,93.4119,1601.16,3001209.0,1874.4],["2026-08-28",512.0,97.3576,92.1112,1608.15,2972347.84,1848.3],["2026-08-31",512.0,99.372,94.73,1596.05,3033848.07,1900.85],["2026-09-01",501.0,99.8832,95.2613,1595.31,3049454.5,1911.51],["2026-09-02",500.0,101.7424,97.4216,1588.97,3106215.76,1954.86],["2026-09-03",494.0,100.1662,95.941,1588.5,3058093.0,1925.15],["2026-09-04",491.0,99.8723,96.0168,1582.59,3049121.5,1926.67],["2026-09-07",490.0,99.3966,96.3935,1568.89,3034598.82,1934.23],["2026-09-08",494.0,100.7521,96.3502,1591.0,3075981.76,1933.36],["2026-09-09",491.0,101.8717,97.3902,1591.5,3110163.48,1954.23],["2026-09-10",491.0,103.4337,98.4802,1598.02,3157852.24,1976.1],["2026-09-11",482.0,101.5027,96.7832,1595.68,3098897.5,1942.05],["2026-09-14",493.0,101.0327,96.4588,1593.64,3084547.15,1935.54],["2026-09-15",506.0,100.8765,96.1224,1596.74,3079778.75,1928.79],["2026-09-16",510.0,99.209,94.583,1595.91,3028870.75,1897.9],["2026-09-17",515.0,100.2782,95.7128,1594.06,3061511.75,1920.57],["2026-09-18",524.0,98.7624,94.9508,1582.57,3015235.25,1905.28],["2026-09-21",533.0,98.2292,94.8048,1576.45,2998955.8,1902.35],["2026-09-22",555.0,98.1867,92.9718,1606.83,2997659.41,1865.57],["2026-09-23",566.0,97.2658,91.8092,1611.92,2969545.5,1842.24],["2026-09-24",578.0,96.2969,90.036,1627.29,2939964.2,1806.66],["2026-09-25",609.0,94.7832,90.189,1599.0,2893750.8,1809.73],["2026-09-28",628.0,91.6772,85.8772,1624.25,2798924.0,1723.21],["2026-09-29",607.0,91.1413,85.8967,1614.39,2782561.04,1723.6],["2026-09-30",607.0,92.3454,86.7773,1619.12,2819323.0,1741.27],["2026-10-01",636.0,90.3643,84.7883,1621.55,2758839.75,1701.36],["2026-10-02",655.0,90.6533,84.872,1625.13,2767662.75,1703.04],["2026-10-05",599.0,93.9885,89.2247,1602.73,2869488.0,1790.38],["2026-10-06",573.0,94.8849,89.4684,1613.6,2896853.28,1795.27],["2026-10-07",586.0,92.5026,87.455,1609.31,2824122.54,1754.87],["2026-10-08",588.0,92.7761,87.7012,1609.53,2832472.06,1759.81],["2026-10-09",589.0,92.6305,87.4695,1611.26,2828026.75,1755.16],["2026-10-13",596.0,93.9775,88.6954,1612.1,2869151.19,1779.76],["2026-10-14",610.0,92.8865,87.605,1613.22,2835842.94,1757.88],["2026-10-15",622.0,93.6467,88.3102,1613.43,2859051.19,1772.03],["2026-10-16",648.0,93.1586,87.8567,1613.31,2844150.22,1762.93],["2026-10-19",675.0,91.4817,85.3967,1623.98,98214.66,60.48],["2026-10-20",672.0,91.2284,85.1708,1623.76,97942.65,60.32],["2026-10-21",674.0,92.7048,85.8909,1636.11,99527.79,60.83],["2026-10-22",704.0,91.2752,84.846,1630.81,97992.97,60.09],["2026-10-23",710.0,95.2662,87.5994,1648.62,102277.62,62.04],["2026-10-26",765.0,92.4249,83.2646,1682.65,99227.28,58.97],["2026-10-27",753.0,90.0532,82.4174,1656.48,96681.01,58.37],["2026-10-28",763.0,88.8954,81.2737,1658.03,95438.0,57.56],["2026-10-29",741.0,88.0487,81.189,1644.12,94529.0,57.5],["2026-10-30",787.0,85.7673,78.6051,1654.04,92079.66,55.67],["2026-11-02",805.0,82.9234,76.007,1653.97,89026.48,53.83],["2026-11-03",831.0,84.2463,76.3035,1673.75,90446.71,54.04],["2026-11-04",852.0,82.1893,74.3409,1675.87,88238.32,52.65],["2026-11-05",925.0,78.7955,71.1498,1678.7,84594.69,50.39],["2026-11-06",939.0,78.3283,70.938,1673.76,84093.11,50.24],["2026-11-09",873.0,null,null,null,null,null],["2026-11-10",853.0,null,null,null,null,null],["2026-11-11",852.0,77.6685,70.7403,1664.42,83384.77,50.1],["2026-11-12",829.0,76.8692,69.3989,1679.19,82526.71,49.15],["2026-11-13",830.0,79.2624,71.6299,1677.53,85096.0,50.73],["2026-11-16",855.0,74.9582,67.6763,1678.92,80474.97,47.93],["2026-11-17",854.0,76.7436,68.58,1696.41,82391.79,48.57],["2026-11-18",848.0,76.6872,67.1398,1717.06,82331.22,47.55],["2026-11-19",931.0,75.2376,65.4172,1743.48,80774.96,46.33],["2026-11-20",1070.0,75.4113,63.5392,1799.14,80961.47,45.0],["2026-11-23",1027.0,null,null,null,null,null],["2026-11-24",1096.0,75.5766,63.7934,1795.98,81138.92,45.18],["2026-11-25",1067.0,76.0462,64.7959,1779.2,81643.14,45.89],["2026-11-26",null,78.5745,64.9653,1833.27,84357.49,46.01],["2026-11-27",960.0,77.9798,66.4479,1779.0,83719.0,47.06],["2026-11-30",985.0,79.8148,68.6788,1761.55,85689.0,48.64],["2026-12-01",969.0,78.1429,67.6198,1751.89,83894.14,47.89],["2026-12-02",996.0,77.8021,67.0409,1759.1,83528.19,47.48],["2026-12-03",984.0,75.7158,65.8972,1741.67,81288.41,46.67],["2026-12-04",923.0,77.6066,67.1539,1751.98,83318.3,47.56],["2026-12-07",951.0,76.2444,66.0525,1749.76,81855.9,46.78],["2026-12-08",898.0,null,null,null,null,null],["2026-12-09",911.0,77.9632,67.1398,1736.75,83701.21,47.55]];
+
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const fmt=(v,d=2)=>v.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(v,d=2)=>(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),d);
+const dLong=s=>{const x=pd(s);return DIAS[x.getDay()]+" "+x.getDate()+" de "+MESL[x.getMonth()]+(x.getFullYear()!==2026?" de "+x.getFullYear():"")};
+const dShort=s=>{const x=pd(s);return x.getDate()+" "+MES[x.getMonth()]};
+const cls=v=>v>=0?"up":"dn";
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+
+const D=ROWS.map(r=>r[0]), N=D.length;
+const col=k=>ROWS.map(r=>r[k]);
+const lastIdx=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return i};
+const prevIdx=(a,i)=>{for(let j=i-1;j>=0;j--)if(a[j]!=null)return j;return null};
+const mon=i=>D[i].slice(0,7);
+const monthBase=(a,i)=>{let j=i-1;while(j>=0&&(a[j]==null||mon(j)===mon(i)))j--;return j<0?0:j};  // último dato del mes anterior
+
+const RP=col(1), IP=col(2), IU=col(3), CCL=col(4), LP=col(5), LU=col(6);
+const IND=[
+  {name:"Riesgo país",short:"Riesgo país",hex:"#1F4E9E",a:RP,kind:"pts",good:-1,
+   sub:"Riesgo país · en puntos básicos, cierre diario",y:t=>fmt(t,0),lbl:v=>fmt(v,0)+" pb",lvl:i=>fmt(RP[i],0)+" pb",big:()=>fmt(RP[lastIdx(RP)],0)+" pb"},
+  {name:"Merval en pesos",short:"Merval en $",hex:"#2B93B8",a:IP,kind:"idx",good:1,lv:LP,
+   sub:"S&P Merval en pesos · variación acumulada en 2026, en %",y:t=>(t>0?"+":"")+fmt(t,0).replace("-","−")+"%",lbl:v=>sgn(v-100,1)+"%",lvl:i=>fmt(LP[i],2),big:()=>fmt(LP[lastIdx(LP)],0)},
+  {name:"Merval en dólares",short:"Merval en u$s",hex:"#1F4E9E",a:IU,kind:"idx",good:1,lv:LU,
+   sub:"S&P Merval en dólares (al dólar CCL) · variación acumulada en 2026, en %",y:t=>(t>0?"+":"")+fmt(t,0).replace("-","−")+"%",lbl:v=>sgn(v-100,1)+"%",lvl:i=>"u$s "+fmt(LU[i],2),big:()=>fmt(LU[lastIdx(LU)],2)},
+  {name:"Dólar CCL",short:"Dólar CCL",hex:"#6B4FA0",a:CCL,kind:"pct",good:0,
+   sub:"Dólar contado con liquidación implícito en el Merval · en pesos",y:t=>fmt(t,0),lbl:v=>"$"+fmt(v,2),lvl:i=>"$"+fmt(CCL[i],2),big:()=>"$"+fmt(CCL[lastIdx(CCL)],2)}
+];
+// variación entre dos índices i (actual) y j (base)
+const chg=(d,i,j)=>{ if(j==null) return null; const a=d.a, v=a[i], b=a[j];
+  if(d.kind==="pts") return {abs:v-b,pc:(v/b-1)*100};
+  return {pc:(v/b-1)*100}; };
+const chgHtml=(d,c)=>{ if(!c) return "—"; const tone=d.good===0?"":cls(d.good*c.pc);
+  return d.kind==="pts" ? `<b class="${tone}">${sgn(c.abs,0)} pb</b> · ${sgn(c.pc,1)}%` : `<b class="${tone}">${sgn(c.pc,1)}%</b>`; };
+
+// Título, KPIs
+const ytd=d=>chg(d,lastIdx(d.a),0);
+const rpY=ytd(IND[0]), muY=ytd(IND[2]);
+document.getElementById("h1").textContent=`2026: el riesgo país sube ${fmt(rpY.abs,0)} puntos y el Merval pierde ${fmt(Math.abs(muY.pc),1).replace(",0","")}% en dólares`;
+document.getElementById("asof").textContent=dLong(D[N-1]).replace(/^\S+ /,"");
+let cur=0, per="all";
+const kp=document.getElementById("kpis");
+kp.innerHTML=IND.map(d=>`<button class="kpi" title="Ver en el gráfico" style="--c:${d.hex}"><div class="n">${d.name}</div><div class="v">${d.big()}</div><div class="s">en el año ${chgHtml(d,ytd(d))}</div></button>`).join("");
+const tiles=[...kp.querySelectorAll(".kpi")];
+tiles.forEach((b,k)=>b.onclick=()=>{cur=k;draw()});
+const sg=document.getElementById("seg");
+sg.innerHTML=IND.map(d=>`<button role="tab"><i></i>${d.short}</button>`).join("");
+const tabs=[...sg.querySelectorAll("button")];
+tabs.forEach((b,k)=>b.onclick=()=>{cur=k;draw()});
+sg.addEventListener("keydown",e=>{ if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  cur=(cur+(e.key==="ArrowRight"?1:IND.length-1))%IND.length; draw(); tabs[cur].focus(); });
+const PER=[["all","Todo el año",0],["6m","6 meses",6],["3m","3 meses",3],["1m","1 mes",1]];
+const pg=document.getElementById("per");
+pg.innerHTML=PER.map(p=>`<button data-p="${p[0]}">${p[1]}</button>`).join("");
+const pbtn=[...pg.querySelectorAll("button")];
+pbtn.forEach(b=>b.onclick=()=>{per=b.dataset.p;draw()});
+const startIdx=()=>{ const p=PER.find(x=>x[0]===per); if(!p[2]) return 0;
+  const e=pd(D[N-1]); const s=new Date(e.getFullYear(),e.getMonth()-p[2],e.getDate());
+  let i=D.findIndex(d=>pd(d)>=s); return Math.max(0,i-1); };
+
+function niceTicks(min,max,n){const span=max-min,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>span/s<=n)||10*mag;
+  const t=[];for(let v=Math.floor(min/step)*step;v<=max+1e-9;v+=step)t.push(+v.toFixed(6));return t}
+function smoothPath(pts){
+  const n=pts.length; if(n<3) return pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
+  const dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0];m[i]=(pts[i+1][1]-pts[i][1])/dx[i]}
+  t[0]=m[0]; t[n-1]=m[n-2];
+  for(let i=1;i<n-1;i++) t[i]= m[i-1]*m[i]<=0 ? 0 : 3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
+  let d="M"+pts[0][0].toFixed(1)+","+pts[0][1].toFixed(1);
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;
+    d+="C"+(pts[i][0]+h).toFixed(1)+","+(pts[i][1]+t[i]*h).toFixed(1)+" "+(pts[i+1][0]-h).toFixed(1)+","+(pts[i+1][1]-t[i+1]*h).toFixed(1)+" "+pts[i+1][0].toFixed(1)+","+pts[i+1][1].toFixed(1);}
+  return d;
+}
+
+function drawSel(){
+  const d=IND[cur], A=d.a, S=startIdx(), n=N-S;
+  tabs.forEach((b,k)=>{b.classList.toggle("on",k===cur);b.setAttribute("aria-selected",k===cur);b.tabIndex=k===cur?0:-1});
+  tiles.forEach((b,k)=>b.classList.toggle("on",k===cur));
+  pbtn.forEach(b=>b.classList.toggle("on",b.dataset.p===per));
+  document.getElementById("sub").textContent=d.sub;
+  document.getElementById("unit").textContent= per==="1m"?"semanas":"meses";
+  const wrap=document.getElementById("w1"), svg=document.getElementById("c1"), tt=document.getElementById("t1");
+  const W=wrap.clientWidth, H=Math.max(280,Math.min(390,W*0.52)), narrow=W<560;
+  const M={t:14,r:narrow?70:92,b:30,l:narrow?44:54};
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML="";
+  const val=v=> d.kind==="idx" ? v-100 : v;   // en Merval se grafica la variación acumulada
+  let lo=Infinity,hi=-Infinity; for(let i=S;i<N;i++){const v=A[i];if(v!=null){lo=Math.min(lo,val(v));hi=Math.max(hi,val(v))}}
+  if(d.kind==="idx"){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+  const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  const ticks=niceTicks(lo,hi,narrow?5:6); lo=Math.min(lo,ticks[0]); hi=Math.max(hi,ticks[ticks.length-1]);
+  const x=i=>M.l+(W-M.l-M.r)*(i-S)/(n-1), y=v=>M.t+(H-M.t-M.b)*(hi-v)/(hi-lo), step=(W-M.l-M.r)/(n-1);
+  const g=el("g",{},svg);
+  // franjas mensuales (o semanales en el período de 1 mes)
+  const unitStart=i=> per==="1m" ? (pd(D[i]).getDay()===1) : (i>0 && mon(i)!==mon(i-1));
+  const starts=[]; for(let i=S+1;i<N;i++) if(unitStart(i)) starts.push(i);
+  starts.forEach((a,k)=>{ if(k%2)return; const b=(starts[k+1]??N)-1;
+    const x0=Math.max(M.l,x(a)-step/2), x1=Math.min(W-M.r,x(b)+step/2);
+    el("rect",{x:x0,y:M.t,width:Math.max(0,x1-x0),height:H-M.t-M.b,fill:"var(--band)"},g); });
+  ticks.forEach(t=>{
+    const z=d.kind==="idx"&&Math.abs(t)<1e-9;
+    el("line",{x1:M.l,x2:W-M.r,y1:y(t),y2:y(t),stroke:z?"#1A1A1A":"var(--grid)","stroke-width":z?1.2:1},g);
+    const tx=el("text",{x:M.l-6,y:y(t)+4,"text-anchor":"end","font-size":11.5,fill:"var(--ink3)"},g); tx.textContent=d.y(t);
+  });
+  el("line",{x1:M.l,x2:W-M.r,y1:H-M.b,y2:H-M.b,stroke:"var(--axis)"},g);
+  let lastLX=-1e9;
+  starts.forEach(i=>{
+    const cx = per==="1m" ? x(i) : (x(i) + x((starts[starts.indexOf(i)+1]??N)-1))/2;
+    if(cx-lastLX<(narrow?30:34)) return; lastLX=cx;
+    if(per!=="1m") el("line",{x1:x(i)-step/2,x2:x(i)-step/2,y1:H-M.b,y2:H-M.b+4,stroke:"var(--axis)"},g);
+    const tx=el("text",{x:cx,y:H-M.b+17,"text-anchor":"middle","font-size":11.5,fill:"var(--ink3)"},g);
+    tx.textContent= per==="1m" ? dShort(D[i]) : MES[pd(D[i]).getMonth()];
+  });
+  const pts=[]; for(let i=S;i<N;i++) if(A[i]!=null) pts.push([x(i),y(val(A[i]))]);
+  el("path",{d:smoothPath(pts),fill:"none",stroke:d.hex,"stroke-width":per==="all"?1.9:2.3,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+  if(per==="1m"||per==="3m") pts.forEach(p=>el("circle",{cx:p[0],cy:p[1],r:2.4,fill:d.hex,stroke:"#fff","stroke-width":1},g));
+  const L=lastIdx(A);
+  el("circle",{cx:x(L),cy:y(val(A[L])),r:4.5,fill:d.hex,stroke:"#fff","stroke-width":2},g);
+  const t1=el("text",{x:W-M.r+9,y:y(val(A[L]))-1,"font-size":11.5,"font-weight":700,fill:"var(--ink)"},g); t1.textContent=dShort(D[L]);
+  const t2=el("text",{x:W-M.r+9,y:y(val(A[L]))+12,"font-size":11.5,fill:"var(--ink2)"},g); t2.textContent=d.lbl(A[L]);
+
+  const cross=el("line",{y1:M.t,y2:H-M.b,stroke:"#1A1A1A","stroke-width":1,opacity:0},svg);
+  const dot=el("circle",{r:5.5,fill:d.hex,stroke:"#fff","stroke-width":2,opacity:0},svg);
+  const hit=el("rect",{x:M.l-10,y:0,width:W-M.l-M.r+20,height:H-M.b,fill:"transparent",style:"cursor:crosshair"},svg);
+  const move=ev=>{
+    const r=svg.getBoundingClientRect(), px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*W/r.width;
+    let i=S+Math.round((px-M.l)/(W-M.l-M.r)*(n-1)); i=Math.max(S,Math.min(N-1,i));
+    const v=A[i], xi=x(i);
+    cross.setAttribute("x1",xi);cross.setAttribute("x2",xi);cross.setAttribute("opacity",.3);
+    if(v!=null){dot.setAttribute("cx",xi);dot.setAttribute("cy",y(val(v)));dot.setAttribute("opacity",1)} else dot.setAttribute("opacity",0);
+    let h=`<div class="d">${dLong(D[i])}${i===0?" · cierre de 2025":""}</div>`;
+    if(v==null) h+=`<div class="r" style="--c:${d.hex}"><span><i></i>${d.name}</span><b>—</b></div><div class="nd">Sin operaciones ese día.</div>`;
+    else{
+      h+=`<div class="r" style="--c:${d.hex}"><span><i></i>${d.name}</span><b>${i===0&&d.kind==="idx"?"base":d.lvl(i)}</b></div>`;
+      if(i>0) h+=`<div class="r m"><span style="padding-left:15px">día</span><span>${chgHtml(d,chg(d,i,prevIdx(A,i)))}</span></div>
+                  <div class="r m"><span style="padding-left:15px">mes</span><span>${chgHtml(d,chg(d,i,monthBase(A,i)))}</span></div>
+                  <div class="r m"><span style="padding-left:15px">año</span><span>${chgHtml(d,chg(d,i,0))}</span></div>`;
+    }
+    tt.innerHTML=h; tt.style.opacity=1;
+    const tw=tt.offsetWidth, cx=xi*r.width/W;
+    let left= cx+14+tw>r.width ? cx-tw-14 : cx+14; if(left<0) left=Math.max(0,(r.width-tw)/2);
+    tt.style.left=left+"px"; tt.style.top=(M.t+4)+"px";
+  };
+  const out=()=>{tt.style.opacity=0;cross.setAttribute("opacity",0);dot.setAttribute("opacity",0)};
+  hit.addEventListener("mousemove",move); hit.addEventListener("touchstart",move,{passive:true});
+  hit.addEventListener("touchmove",move,{passive:true}); hit.addEventListener("mouseleave",out);
+}
+const draw=()=>drawSel();
+let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(draw,120)});
+draw();
+}
+</script>
+</body>
+</html>
