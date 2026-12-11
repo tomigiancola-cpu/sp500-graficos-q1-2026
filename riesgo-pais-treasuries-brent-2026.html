@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riesgo país, Treasuries y Brent en 2026</title>
+<style>
+  :root{
+    color-scheme:light;
+    --navy:#0F2A4A; --ink:#1A1A1A; --ink2:#4A4F57; --ink3:#7A808A;
+    --grid:#E3E6EA; --axis:#9AA1AB; --bg:#FFFFFF; --band:#F5F7F9;
+    --pos:#2F7D4F; --neg:#C0392B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Roboto","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 18px 28px}
+  .topbar{display:flex;align-items:center;gap:10px;border-top:4px solid var(--navy);padding-top:10px}
+  .tag{background:var(--navy);width:34px;height:10px}
+  .kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700}
+  h1{font-size:24px;line-height:1.2;margin:0 0 14px;font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .kpi{font:inherit;text-align:left;color:inherit;background:#fff;border:0;border-top:3px solid var(--c);padding:8px 8px;cursor:pointer;border-radius:0 0 4px 4px;transition:background .12s}
+  .kpi:hover{background:#F7F9FB}
+  .kpi.on{background:#F2F5F8}
+  .kpi .n{font-size:13px;color:var(--ink2);font-weight:500}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kpi .s{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .kpi .s b.up{color:var(--pos)} .kpi .s b.dn{color:var(--neg)}
+  .picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px}
+  .plabel{font-size:13px;font-weight:700;min-width:120px}
+  .seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:6px;overflow:hidden;max-width:100%}
+  .seg button{font:inherit;font-size:13.5px;font-weight:500;padding:8px 13px;min-height:40px;border:0;background:#fff;color:var(--navy);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .seg button+button{border-left:1.5px solid var(--navy)}
+  .seg button:hover{background:#EEF2F7}
+  .seg button.on{background:var(--navy);color:#fff}
+  .seg button i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;display:inline-block;flex:none}
+  .seg button.on i{background:#fff}
+  .seg button:focus-visible{outline:2px solid #2B93B8;outline-offset:-3px}
+  .seg.small{border-width:1px;border-color:var(--axis);border-radius:5px}
+  .seg.small button{min-height:32px;padding:5px 11px;font-size:12.5px;color:var(--ink2)}
+  .seg.small button+button{border-left:1px solid var(--axis)}
+  .seg.small button.on{background:var(--ink2);color:#fff}
+  .sub{font-size:13px;color:var(--ink2);margin:4px 0 6px}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:0 0 6px}
+  .legend:empty{display:none}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;background:var(--c)}
+  .chart{position:relative;width:100%}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .tt{position:absolute;pointer-events:none;background:#fff;border:1px solid #CDD2D8;border-radius:4px;
+      box-shadow:0 2px 8px rgba(0,0,0,.12);padding:8px 10px;font-size:12.5px;min-width:200px;opacity:0;transition:opacity .08s;z-index:3}
+  .tt .d{font-weight:700;margin-bottom:4px}
+  .tt .r{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;line-height:1.55}
+  .tt .r span:first-child{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+  .tt .r i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+  .tt .r b{font-weight:600}
+  .tt .m{font-size:11.5px;color:var(--ink3)}
+  .tt b.up{color:var(--pos)} .tt b.dn{color:var(--neg)}
+  .tt .nd{font-size:11.5px;color:var(--ink3);font-style:italic}
+  .hint{font-size:12px;color:var(--ink3);margin:6px 0 0}
+  .note{font-size:12px;color:var(--ink3);line-height:1.45;margin-top:18px;border-top:1px solid var(--grid);padding-top:8px}
+  .note b{color:var(--ink2);font-weight:600}
+  @media (max-width:560px){
+    h1{font-size:20px}
+    .kpis{gap:6px}
+    .kpi{padding:6px 4px}
+    .kpi .n{font-size:12px}
+    .kpi .v{font-size:17px}
+    .kpi .s{font-size:11px}
+    .plabel{min-width:0}
+    .seg{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .seg button{justify-content:center;padding:8px 6px;font-size:12.5px}
+    .seg button+button{border-left:0}
+    .seg button:nth-child(even){border-left:1.5px solid var(--navy)}
+    .seg button:nth-child(n+3){border-top:1.5px solid var(--navy)}
+    .seg button i{display:none}
+    .seg.small{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .seg.small button:nth-child(n){border-top:0;border-left:1px solid var(--axis)}
+    .seg.small button:first-child{border-left:0}
+    .seg.small{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1"></h1>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="picker">
+    <span class="plabel">Ver en el gráfico:</span>
+    <div class="seg" id="seg" role="tablist" aria-label="Indicador del gráfico"></div>
+  </div>
+  <div class="picker">
+    <span class="plabel">Período:</span>
+    <div class="seg small" id="per" role="group" aria-label="Período"></div>
+  </div>
+  <p class="sub" id="sub"></p>
+  <div class="legend" id="legend"></div>
+  <div class="chart" id="w1"><svg id="c1" aria-label="Evolución diaria del indicador seleccionado en 2026"></svg><div class="tt" id="t1"></div></div>
+  <p class="hint">Pasá el cursor (o tocá) sobre el gráfico para ver el dato de cada día. Las franjas grises separan los <span id="unit">meses</span>.</p>
+
+  <div class="note"><b>Fuentes:</b> J.P. Morgan, Reserva Federal y EIA, vía FRED.</div>
+</div>
+
+<script>
+{
+// [fecha, riesgo país (pb), tasa del Treasury a 10 años (%), Brent (u$s por barril)]
+const ROWS=[["2025-12-31",569.0,4.18,61.35],["2026-01-02",557.0,4.19,61.98],["2026-01-05",563.0,4.17,63.0],["2026-01-06",562.0,4.18,62.1],["2026-01-07",575.0,4.15,61.08],["2026-01-08",579.0,4.19,63.34],["2026-01-09",566.0,4.18,65.11],["2026-01-12",577.0,4.19,65.4],["2026-01-13",581.0,4.18,67.58],["2026-01-14",586.0,4.15,68.87],["2026-01-15",571.0,4.17,66.16],["2026-01-16",564.0,4.24,66.97],["2026-01-19",566.0,null,66.91],["2026-01-20",570.0,4.3,67.68],["2026-01-21",562.0,4.26,66.72],["2026-01-22",546.0,4.26,65.46],["2026-01-23",526.0,4.24,68.16],["2026-01-26",513.0,4.22,67.7],["2026-01-27",494.0,4.24,70.28],["2026-01-28",484.0,4.26,70.9],["2026-01-29",492.0,4.24,71.0],["2026-01-30",496.0,4.26,72.25],["2026-02-02",495.0,4.29,67.72],["2026-02-03",503.0,4.28,70.01],["2026-02-04",502.0,4.29,71.15],["2026-02-05",516.0,4.21,69.87],["2026-02-06",512.0,4.22,70.45],["2026-02-09",502.0,4.22,71.19],["2026-02-10",507.0,4.16,71.01],["2026-02-11",506.0,4.18,71.52],["2026-02-12",514.0,4.09,69.8],["2026-02-13",519.0,4.04,69.96],["2026-02-16",null,null,70.81],["2026-02-17",511.0,4.05,69.77],["2026-02-18",515.0,4.09,71.78],["2026-02-19",524.0,4.08,73.17],["2026-02-20",519.0,4.08,72.75],["2026-02-23",537.0,4.03,71.9],["2026-02-24",545.0,4.04,71.21],["2026-02-25",545.0,4.05,70.69],["2026-02-26",554.0,4.02,71.66],["2026-02-27",572.0,3.97,71.32],["2026-03-02",567.0,4.05,77.24],["2026-03-03",573.0,4.06,83.28],["2026-03-04",534.0,4.09,81.56],["2026-03-05",546.0,4.13,88.59],["2026-03-06",575.0,4.15,95.74],["2026-03-09",583.0,4.12,94.35],["2026-03-10",556.0,4.15,89.84],["2026-03-11",553.0,4.21,90.98],["2026-03-12",561.0,4.27,102.38],["2026-03-13",584.0,4.28,103.23],["2026-03-16",601.0,4.23,101.04],["2026-03-17",587.0,4.2,108.39],["2026-03-18",610.0,4.26,118.09],["2026-03-19",602.0,4.25,111.05],["2026-03-20",633.0,4.39,118.42],["2026-03-23",600.0,4.34,103.79],["2026-03-24",603.0,4.39,108.42],["2026-03-25",595.0,4.33,109.14],["2026-03-26",585.0,4.42,113.39],["2026-03-27",615.0,4.44,121.47],["2026-03-30",637.0,4.35,121.88],["2026-03-31",617.0,4.3,126.69],["2026-04-01",612.0,4.33,119.56],["2026-04-02",null,4.31,127.61],["2026-04-03",null,4.35,null],["2026-04-06",611.0,4.34,null],["2026-04-07",610.0,4.33,138.21],["2026-04-08",570.0,4.29,122.11],["2026-04-09",557.0,4.29,119.03],["2026-04-10",553.0,4.31,119.07],["2026-04-13",528.0,4.3,123.28],["2026-04-14",525.0,4.26,118.69],["2026-04-15",527.0,4.29,114.93],["2026-04-16",518.0,4.32,116.63],["2026-04-17",519.0,4.26,98.63],["2026-04-20",526.0,4.26,103.4],["2026-04-21",531.0,4.3,106.14],["2026-04-22",532.0,4.3,113.44],["2026-04-23",549.0,4.34,113.25],["2026-04-24",557.0,4.31,111.86],["2026-04-27",582.0,4.35,113.89],["2026-04-28",589.0,4.36,117.62],["2026-04-29",573.0,4.42,124.16],["2026-04-30",567.0,4.4,124.24],["2026-05-01",539.0,4.39,118.26],["2026-05-04",555.0,4.45,null],["2026-05-05",554.0,4.43,114.51],["2026-05-06",514.0,4.36,103.7],["2026-05-07",523.0,4.41,101.82],["2026-05-08",510.0,4.38,103.48],["2026-05-11",496.0,4.42,106.11],["2026-05-12",511.0,4.46,111.37],["2026-05-13",520.0,4.46,110.28],["2026-05-14",525.0,4.47,110.91],["2026-05-15",538.0,4.59,113.96],["2026-05-18",543.0,4.61,116.73],["2026-05-19",547.0,4.67,114.64],["2026-05-20",532.0,4.57,108.93],["2026-05-21",519.0,4.57,105.84],["2026-05-22",514.0,4.56,106.9],["2026-05-26",508.0,4.5,102.75],["2026-05-27",500.0,4.48,97.11],["2026-05-28",494.0,4.45,95.47],["2026-05-29",493.0,4.45,92.88],["2026-06-01",490.0,4.47,98.29],["2026-06-02",488.0,4.46,98.49],["2026-06-03",492.0,4.49,101.69],["2026-06-04",486.0,4.47,98.98],["2026-06-05",499.0,4.55,97.29],["2026-06-08",494.0,4.56,97.46],["2026-06-09",498.0,4.53,94.15],["2026-06-10",503.0,4.55,95.73],["2026-06-11",443.0,4.45,92.84],["2026-06-12",437.0,4.48,88.64],["2026-06-15",425.0,4.47,84.36],["2026-06-16",430.0,4.43,80.5],["2026-06-17",435.0,4.49,80.33],["2026-06-18",429.0,4.46,79.35],["2026-06-19",null,null,80.46],["2026-06-22",421.0,4.51,76.49],["2026-06-23",433.0,4.5,75.69],["2026-06-24",437.0,4.41,72.09],["2026-06-25",437.0,4.4,73.74],["2026-06-26",437.0,4.38,70.16],["2026-06-29",431.0,4.38,71.59],["2026-06-30",426.0,4.44,70.46],["2026-07-01",421.0,4.48,69.24],["2026-07-02",415.0,4.49,68.53],["2026-07-03",null,null,68.68],["2026-07-06",408.0,4.48,69.56],["2026-07-07",405.0,4.55,71.78],["2026-07-08",408.0,4.56,76.5],["2026-07-09",404.0,4.54,74.46],["2026-07-10",402.0,4.56,74.34],["2026-07-13",405.0,4.62,81.62],["2026-07-14",410.0,4.58,83.69],["2026-07-15",404.0,4.55,83.08],["2026-07-16",410.0,4.57,81.23],["2026-07-17",419.0,4.55,85.01],["2026-07-20",416.0,4.6,86.99],["2026-07-21",421.0,4.63,93.85],["2026-07-22",410.0,4.67,94.12],["2026-07-23",437.0,4.71,105.32],["2026-07-24",437.0,4.69,100.31],["2026-07-27",439.0,4.65,91.82],["2026-07-28",441.0,4.61,85.51],["2026-07-29",445.0,4.67,91.95],["2026-07-30",441.0,4.68,91.91],["2026-07-31",430.0,4.75,96.95],["2026-08-03",411.0,4.7,88.9],["2026-08-04",421.0,4.63,86.47],["2026-08-05",428.0,4.63,86.65],["2026-08-06",446.0,4.69,89.65],["2026-08-07",451.0,4.65,87.62],["2026-08-10",465.0,4.72,92.74],["2026-08-11",466.0,4.7,93.26],["2026-08-12",471.0,4.68,92.52],["2026-08-13",472.0,4.63,92.03],["2026-08-14",480.0,4.68,92.02],["2026-08-17",489.0,4.72,92.43],["2026-08-18",511.0,4.71,95.29],["2026-08-19",517.0,4.65,92.37],["2026-08-20",532.0,4.69,94.0],["2026-08-21",505.0,4.74,96.92],["2026-08-24",509.0,4.7,92.71],["2026-08-25",512.0,4.64,88.24],["2026-08-26",517.0,4.66,87.77],["2026-08-27",509.0,4.67,90.18],["2026-08-28",512.0,4.73,89.75],["2026-08-31",512.0,4.75,null],["2026-09-01",501.0,4.79,96.02],["2026-09-02",500.0,4.79,97.59],["2026-09-03",494.0,4.77,100.52],["2026-09-04",491.0,4.78,102.24],["2026-09-07",490.0,null,104.47],["2026-09-08",494.0,4.8,106.12],["2026-09-09",491.0,4.83,109.51],["2026-09-10",491.0,4.95,120.98],["2026-09-11",482.0,4.96,118.06],["2026-09-14",493.0,4.97,121.25],["2026-09-15",506.0,5.0,130.8],["2026-09-16",510.0,5.01,127.84],["2026-09-17",515.0,4.94,121.18],["2026-09-18",524.0,5.01,119.66],["2026-09-21",533.0,4.96,116.15],["2026-09-22",555.0,4.96,114.89],["2026-09-23",566.0,5.11,117.45],["2026-09-24",578.0,5.18,120.92],["2026-09-25",609.0,5.17,116.01],["2026-09-28",628.0,5.24,119.97],["2026-09-29",607.0,5.26,113.96],["2026-09-30",607.0,5.29,115.91],["2026-10-01",636.0,5.24,114.82],["2026-10-02",655.0,5.28,135.51],["2026-10-05",599.0,5.31,125.51],["2026-10-06",573.0,5.27,125.44],["2026-10-07",586.0,5.28,126.0],["2026-10-08",588.0,5.22,130.18],["2026-10-09",589.0,5.24,130.03],["2026-10-12",null,null,129.95],["2026-10-13",596.0,5.21,125.78],["2026-10-14",610.0,5.19,126.55],["2026-10-15",622.0,5.1,126.35],["2026-10-16",648.0,5.09,119.33],["2026-10-19",675.0,5.15,118.82],["2026-10-20",672.0,5.12,115.22],["2026-10-21",674.0,5.13,117.37],["2026-10-22",704.0,4.96,125.39],["2026-10-23",710.0,5.0,128.3],["2026-10-26",765.0,5.0,128.12],["2026-10-27",753.0,4.99,123.1],["2026-10-28",763.0,5.05,119.2],["2026-10-29",741.0,4.98,115.28],["2026-10-30",787.0,4.94,120.15],["2026-11-02",805.0,4.91,107.39],["2026-11-03",831.0,4.95,107.03],["2026-11-04",852.0,4.9,91.84],["2026-11-05",925.0,4.84,97.96],["2026-11-06",939.0,4.86,97.83],["2026-11-09",873.0,4.88,91.03],["2026-11-10",853.0,4.98,90.16],["2026-11-11",852.0,null,92.14],["2026-11-12",829.0,5.1,95.42],["2026-11-13",830.0,5.15,95.17],["2026-11-16",855.0,5.12,92.9],["2026-11-17",854.0,5.1,92.94],["2026-11-18",848.0,5.07,92.88],["2026-11-19",931.0,5.04,95.17],["2026-11-20",1070.0,4.92,92.76],["2026-11-23",1027.0,4.92,91.2],["2026-11-24",1096.0,4.91,91.8],["2026-11-25",1067.0,4.85,96.11],["2026-11-26",null,null,98.14],["2026-11-27",960.0,4.94,99.91],["2026-11-30",985.0,4.93,99.13],["2026-12-01",969.0,5.06,98.28],["2026-12-02",996.0,5.07,101.81],["2026-12-03",984.0,5.08,99.52],["2026-12-04",923.0,5.01,96.89],["2026-12-07",951.0,5.01,95.19],["2026-12-08",898.0,5.01,101.36],["2026-12-09",911.0,4.92,null]];
+
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const fmt=(v,d=2)=>v.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(v,d=2)=>{const r=Number(Math.abs(v).toFixed(d));return (r===0?"":v>0?"+":"−")+fmt(r,d)};
+const dLong=s=>{const x=pd(s);return DIAS[x.getDay()]+" "+x.getDate()+" de "+MESL[x.getMonth()]+(x.getFullYear()!==2026?" de "+x.getFullYear():"")};
+const dShort=s=>{const x=pd(s);return x.getDate()+" "+MES[x.getMonth()]};
+const cls=v=>v>=0?"up":"dn";
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+
+const D=ROWS.map(r=>r[0]), N=D.length;
+const col=k=>ROWS.map(r=>r[k]);
+const lastIdx=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return i};
+const prevIdx=(a,i)=>{for(let j=i-1;j>=0;j--)if(a[j]!=null)return j;return null};
+const mon=i=>D[i].slice(0,7);
+const monthBase=(a,i)=>{let j=i-1;while(j>=0&&(a[j]==null||mon(j)===mon(i)))j--;return j<0?0:j};  // último dato del mes anterior
+
+const RP=col(1), UST=col(2), BR=col(3);
+const IND=[
+  {name:"Riesgo país",short:"Riesgo país",hex:"#1F4E9E",a:RP,kind:"pts",good:-1,
+   sub:"Riesgo país · en puntos básicos, cierre diario",y:t=>fmt(t,0),lbl:v=>fmt(v,0)+" pb",lvl:i=>fmt(RP[i],0)+" pb",big:()=>fmt(RP[lastIdx(RP)],0)+" pb"},
+  {name:"Treasury a 10 años",short:"Treasury 10 años",hex:"#D64B2A",a:UST,kind:"rate",good:0,
+   sub:"Tasa del bono del Tesoro de EE.UU. a 10 años · en %, cierre diario",y:t=>fmt(t,2)+"%",lbl:v=>fmt(v,2)+"%",lvl:i=>fmt(UST[i],2)+"%",big:()=>fmt(UST[lastIdx(UST)],2)+"%"},
+  {name:"Petróleo Brent",short:"Brent",hex:"#2B93B8",a:BR,kind:"pct",good:0,
+   sub:"Petróleo Brent · en dólares por barril, cierre diario",y:t=>"u$s "+fmt(t,0),lbl:v=>"u$s "+fmt(v,2),lvl:i=>"u$s "+fmt(BR[i],2),big:()=>"u$s "+fmt(BR[lastIdx(BR)],2)}
+];
+// variación entre dos índices i (actual) y j (base)
+const chg=(d,i,j)=>{ if(j==null) return null; const v=d.a[i], b=d.a[j];
+  if(d.kind==="pts") return {abs:v-b,pc:(v/b-1)*100};
+  if(d.kind==="rate") return {abs:(v-b)*100};
+  return {pc:(v/b-1)*100}; };
+const chgHtml=(d,c)=>{ if(!c) return "—";
+  if(d.kind==="rate") return `<b>${sgn(c.abs,0)} pb</b>`;
+  const tone=d.good===0?"":cls(d.good*c.pc);
+  return d.kind==="pts" ? `<b class="${tone}">${sgn(c.abs,0)} pb</b> · ${sgn(c.pc,1)}%` : `<b class="${tone}">${sgn(c.pc,1)}%</b>`; };
+
+// Título, KPIs
+const ytd=d=>chg(d,lastIdx(d.a),0);
+document.getElementById("h1").textContent="La suba del Brent presiona a la Fed y al riesgo país";
+let cur=-1, per="all";   // -1 = los tres juntos
+const kp=document.getElementById("kpis");
+kp.innerHTML=IND.map(d=>`<button class="kpi" title="Ver en el gráfico" style="--c:${d.hex}"><div class="n">${d.name}</div><div class="v">${d.big()}</div><div class="s">en el año ${chgHtml(d,ytd(d))}</div></button>`).join("");
+const tiles=[...kp.querySelectorAll(".kpi")];
+tiles.forEach((b,k)=>b.onclick=()=>{cur=k;draw()});
+const sg=document.getElementById("seg");
+sg.innerHTML=`<button role="tab"><i></i>Los tres</button>`+IND.map(d=>`<button role="tab"><i></i>${d.short}</button>`).join("");
+const tabs=[...sg.querySelectorAll("button")];
+tabs.forEach((b,k)=>b.onclick=()=>{cur=k-1;draw()});
+sg.addEventListener("keydown",e=>{ if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  const T=IND.length+1; cur=((cur+1+(e.key==="ArrowRight"?1:T-1))%T)-1; draw(); tabs[cur+1].focus(); });
+const PER=[["all","Todo el año",0],["6m","6 meses",6],["3m","3 meses",3],["1m","1 mes",1]];
+const pg=document.getElementById("per");
+pg.innerHTML=PER.map(p=>`<button data-p="${p[0]}">${p[1]}</button>`).join("");
+const pbtn=[...pg.querySelectorAll("button")];
+pbtn.forEach(b=>b.onclick=()=>{per=b.dataset.p;draw()});
+const startIdx=()=>{ const p=PER.find(x=>x[0]===per); if(!p[2]) return 0;
+  const e=pd(D[N-1]); const s=new Date(e.getFullYear(),e.getMonth()-p[2],e.getDate());
+  let i=D.findIndex(d=>pd(d)>=s); return Math.max(0,i-1); };
+
+function niceTicks(min,max,n){const span=max-min,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>span/s<=n)||10*mag;
+  const t=[];for(let v=Math.floor(min/step)*step;v<=max+1e-9;v+=step)t.push(+v.toFixed(6));return t}
+function smoothPath(pts){
+  const n=pts.length; if(n<3) return pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
+  const dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0];m[i]=(pts[i+1][1]-pts[i][1])/dx[i]}
+  t[0]=m[0]; t[n-1]=m[n-2];
+  for(let i=1;i<n-1;i++) t[i]= m[i-1]*m[i]<=0 ? 0 : 3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
+  let d="M"+pts[0][0].toFixed(1)+","+pts[0][1].toFixed(1);
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;
+    d+="C"+(pts[i][0]+h).toFixed(1)+","+(pts[i][1]+t[i]*h).toFixed(1)+" "+(pts[i+1][0]-h).toFixed(1)+","+(pts[i+1][1]-t[i+1]*h).toFixed(1)+" "+pts[i+1][0].toFixed(1)+","+pts[i+1][1].toFixed(1);}
+  return d;
+}
+
+function drawSel(){
+  if(cur<0) return drawMulti();
+  const multi=false, S=startIdx(), n=N-S;
+  const SER= multi ? IND : [IND[cur]];
+  // en la vista conjunta cada serie se lleva a base 100 = 31/12/2025
+  const tv=(d,v)=> multi ? v/d.a[0]*100 : v;
+  tabs.forEach((b,k)=>{const on=k-1===cur;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
+  tiles.forEach((b,k)=>b.classList.toggle("on",k===cur));
+  pbtn.forEach(b=>b.classList.toggle("on",b.dataset.p===per));
+  document.getElementById("sub").textContent= multi ? "Base 100 = 31 de diciembre de 2025. Cada serie se mide respecto de su valor de cierre de 2025" : IND[cur].sub;
+  document.getElementById("legend").innerHTML= multi ? IND.map(d=>`<span style="--c:${d.hex}"><i></i>${d.name}</span>`).join("") : "";
+  document.getElementById("unit").textContent= per==="1m"?"semanas":"meses";
+  const wrap=document.getElementById("w1"), svg=document.getElementById("c1"), tt=document.getElementById("t1");
+  const W=wrap.clientWidth, H=Math.max(280,Math.min(390,W*0.52)), narrow=W<560;
+  const M={t:14,r:narrow?(multi?78:70):(multi?112:92),b:30,l:narrow?44:54};
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML="";
+  let lo=Infinity,hi=-Infinity;
+  SER.forEach(d=>{for(let i=S;i<N;i++){const v=d.a[i];if(v!=null){const t=tv(d,v);lo=Math.min(lo,t);hi=Math.max(hi,t)}}});
+  if(multi){lo=Math.min(lo,100);hi=Math.max(hi,100)}
+  const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  const ticks=niceTicks(lo,hi,narrow?5:6); lo=Math.min(lo,ticks[0]); hi=Math.max(hi,ticks[ticks.length-1]);
+  const x=i=>M.l+(W-M.l-M.r)*(i-S)/(n-1), y=v=>M.t+(H-M.t-M.b)*(hi-v)/(hi-lo), step=(W-M.l-M.r)/(n-1);
+  const g=el("g",{},svg);
+  const unitStart=i=> per==="1m" ? (pd(D[i]).getDay()===1) : (i>0 && mon(i)!==mon(i-1));
+  const starts=[]; for(let i=S+1;i<N;i++) if(unitStart(i)) starts.push(i);
+  starts.forEach((a,k)=>{ if(k%2)return; const b=(starts[k+1]??N)-1;
+    const x0=Math.max(M.l,x(a)-step/2), x1=Math.min(W-M.r,x(b)+step/2);
+    el("rect",{x:x0,y:M.t,width:Math.max(0,x1-x0),height:H-M.t-M.b,fill:"var(--band)"},g); });
+  ticks.forEach(t=>{
+    const z=multi&&Math.abs(t-100)<1e-9;
+    el("line",{x1:M.l,x2:W-M.r,y1:y(t),y2:y(t),stroke:z?"#1A1A1A":"var(--grid)","stroke-width":z?1.2:1},g);
+    const tx=el("text",{x:M.l-6,y:y(t)+4,"text-anchor":"end","font-size":11.5,fill:"var(--ink3)"},g);
+    tx.textContent= multi ? fmt(t,0) : SER[0].y(t);
+  });
+  el("line",{x1:M.l,x2:W-M.r,y1:H-M.b,y2:H-M.b,stroke:"var(--axis)"},g);
+  let lastLX=-1e9;
+  starts.forEach(i=>{
+    const cx = per==="1m" ? x(i) : (x(i) + x((starts[starts.indexOf(i)+1]??N)-1))/2;
+    if(cx-lastLX<(narrow?30:34)) return; lastLX=cx;
+    if(per!=="1m") el("line",{x1:x(i)-step/2,x2:x(i)-step/2,y1:H-M.b,y2:H-M.b+4,stroke:"var(--axis)"},g);
+    const tx=el("text",{x:cx,y:H-M.b+17,"text-anchor":"middle","font-size":11.5,fill:"var(--ink3)"},g);
+    tx.textContent= per==="1m" ? dShort(D[i]) : MES[pd(D[i]).getMonth()];
+  });
+  SER.forEach(d=>{
+    const pts=[]; for(let i=S;i<N;i++) if(d.a[i]!=null) pts.push([x(i),y(tv(d,d.a[i]))]);
+    el("path",{d:smoothPath(pts),fill:"none",stroke:d.hex,"stroke-width":per==="all"?(multi?1.7:1.9):2.3,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+    if(!multi&&(per==="1m"||per==="3m")) pts.forEach(p=>el("circle",{cx:p[0],cy:p[1],r:2.4,fill:d.hex,stroke:"#fff","stroke-width":1},g));
+  });
+  // etiquetas finales (sin superponerse)
+  const ends=SER.map(d=>{const L=lastIdx(d.a),v=tv(d,d.a[L]);return {d,L,v,y:y(v)}}).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<28) ends[i].y=ends[i-1].y+28;
+  ends.forEach(e=>{
+    el("circle",{cx:x(e.L),cy:y(e.v),r:4.5,fill:e.d.hex,stroke:"#fff","stroke-width":2},g);
+    const t1=el("text",{x:W-M.r+9,y:e.y-1,"font-size":11.5,"font-weight":700,fill:"var(--ink)"},g);
+    t1.textContent= multi ? e.d.short.replace(" 10 años","") : dShort(D[e.L]);
+    const t2=el("text",{x:W-M.r+9,y:e.y+12,"font-size":11.5,fill:"var(--ink2)"},g);
+    t2.textContent= multi ? fmt(e.v,1) : e.d.lbl(e.d.a[e.L]);
+  });
+
+  const cross=el("line",{y1:M.t,y2:H-M.b,stroke:"#1A1A1A","stroke-width":1,opacity:0},svg);
+  const dots=SER.map(d=>el("circle",{r:5,fill:d.hex,stroke:"#fff","stroke-width":2,opacity:0},svg));
+  const hit=el("rect",{x:M.l-10,y:0,width:W-M.l-M.r+20,height:H-M.b,fill:"transparent",style:"cursor:crosshair"},svg);
+  const move=ev=>{
+    const r=svg.getBoundingClientRect(), px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*W/r.width;
+    let i=S+Math.round((px-M.l)/(W-M.l-M.r)*(n-1)); i=Math.max(S,Math.min(N-1,i));
+    const xi=x(i);
+    cross.setAttribute("x1",xi);cross.setAttribute("x2",xi);cross.setAttribute("opacity",.3);
+    SER.forEach((d,j)=>{const v=d.a[i]; if(v==null){dots[j].setAttribute("opacity",0);return}
+      dots[j].setAttribute("cx",xi);dots[j].setAttribute("cy",y(tv(d,v)));dots[j].setAttribute("opacity",1)});
+    let h=`<div class="d">${dLong(D[i])}${i===0?" · cierre de 2025":""}</div>`;
+    SER.forEach(d=>{const v=d.a[i];
+      if(v==null){ h+=`<div class="r" style="--c:${d.hex}"><span><i></i>${d.name}</span><b>—</b></div><div class="nd">Sin operaciones ese día.</div>`; return; }
+      h+=`<div class="r" style="--c:${d.hex}"><span><i></i>${d.name}</span><b>${d.lvl(i)}</b></div>`;
+      if(i===0) return;
+      if(multi) h+=`<div class="r m"><span style="padding-left:15px">en el año</span><span>${chgHtml(d,chg(d,i,0))}</span></div>`;
+      else h+=`<div class="r m"><span style="padding-left:15px">día</span><span>${chgHtml(d,chg(d,i,prevIdx(d.a,i)))}</span></div>
+               <div class="r m"><span style="padding-left:15px">mes</span><span>${chgHtml(d,chg(d,i,monthBase(d.a,i)))}</span></div>
+               <div class="r m"><span style="padding-left:15px">año</span><span>${chgHtml(d,chg(d,i,0))}</span></div>`;
+    });
+    tt.innerHTML=h; tt.style.opacity=1;
+    const tw=tt.offsetWidth, cx=xi*r.width/W;
+    let left= cx+14+tw>r.width ? cx-tw-14 : cx+14; if(left<0) left=Math.max(0,(r.width-tw)/2);
+    tt.style.left=left+"px"; tt.style.top=(M.t+4)+"px";
+  };
+  const out=()=>{tt.style.opacity=0;cross.setAttribute("opacity",0);dots.forEach(d=>d.setAttribute("opacity",0))};
+  hit.addEventListener("mousemove",move); hit.addEventListener("touchstart",move,{passive:true});
+  hit.addEventListener("touchmove",move,{passive:true}); hit.addEventListener("mouseleave",out);
+}
+
+// Vista conjunta: cada serie en su escala nominal, con la misma grilla
+function scaleFor(a,S,k){
+  let lo=Infinity,hi=-Infinity; for(let i=S;i<N;i++){const v=a[i]; if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  const pad=(hi-lo)*0.06; lo-=pad; hi+=pad;
+  const mags=[1,2,2.5,5]; let base=Math.pow(10,Math.floor(Math.log10((hi-lo)/k)));
+  for(let e=0;e<8;e++) for(const m of mags){ const st=m*base*Math.pow(10,Math.floor(e/4)*0)*(e>=4?10:1);
+    const l=Math.floor(lo/st)*st; if(l+k*st>=hi) return {lo:l,hi:l+k*st,step:st}; }
+  const st=(hi-lo)/k; return {lo,hi,step:st};
+}
+function drawMulti(){
+  const S=startIdx(), n=N-S;
+  tabs.forEach((b,k)=>{const on=k===0;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
+  tiles.forEach(b=>b.classList.remove("on"));
+  pbtn.forEach(b=>b.classList.toggle("on",b.dataset.p===per));
+  document.getElementById("sub").textContent="Cada serie con su escala: riesgo país a la izquierda; tasa y Brent a la derecha";
+  document.getElementById("legend").innerHTML=IND.map(d=>`<span style="--c:${d.hex}"><i></i>${d.name}</span>`).join("");
+  document.getElementById("unit").textContent= per==="1m"?"semanas":"meses";
+  const wrap=document.getElementById("w1"), svg=document.getElementById("c1"), tt=document.getElementById("t1");
+  const W=wrap.clientWidth, H=Math.max(300,Math.min(400,W*0.55)), narrow=W<560, K=5;
+  const M={t:30,r:narrow?84:104,b:30,l:narrow?40:50};
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML="";
+  const SC=IND.map(d=>scaleFor(d.a,S,K));
+  const x=i=>M.l+(W-M.l-M.r)*(i-S)/(n-1), step=(W-M.l-M.r)/(n-1);
+  const y=(k,v)=>M.t+(H-M.t-M.b)*(SC[k].hi-v)/(SC[k].hi-SC[k].lo);
+  const g=el("g",{},svg);
+  const unitStart=i=> per==="1m" ? (pd(D[i]).getDay()===1) : (i>0 && mon(i)!==mon(i-1));
+  const starts=[]; for(let i=S+1;i<N;i++) if(unitStart(i)) starts.push(i);
+  starts.forEach((a,k)=>{ if(k%2)return; const b=(starts[k+1]??N)-1;
+    const x0=Math.max(M.l,x(a)-step/2), x1=Math.min(W-M.r,x(b)+step/2);
+    el("rect",{x:x0,y:M.t,width:Math.max(0,x1-x0),height:H-M.t-M.b,fill:"var(--band)"},g); });
+  // grilla compartida y tres ejes
+  const ax=[{k:0,x:M.l-6,anchor:"end"},{k:1,x:W-M.r+(narrow?6:8),anchor:"start"},{k:2,x:W-M.r+(narrow?44:54),anchor:"start"}];
+  const f=[t=>fmt(t,0), t=>fmt(t,SC[1].step<0.1?2:1), t=>fmt(t,0)];
+  const unitLbl=["pb","Tasa %","u$s"];
+  for(let j=0;j<=K;j++){
+    const yy=M.t+(H-M.t-M.b)*j/K;
+    el("line",{x1:M.l,x2:W-M.r,y1:yy,y2:yy,stroke:"var(--grid)"},g);
+    ax.forEach(a=>{const v=SC[a.k].hi-SC[a.k].step*j;
+      const tx=el("text",{x:a.x,y:yy+4,"text-anchor":a.anchor,"font-size":narrow?10.5:11.5,fill:IND[a.k].hex,"font-weight":500},g); tx.textContent=f[a.k](v);});
+  }
+  ax.forEach(a=>{const tx=el("text",{x:a.x,y:M.t-12,"text-anchor":a.anchor,"font-size":narrow?10.5:11.5,"font-weight":700,fill:IND[a.k].hex},g); tx.textContent=unitLbl[a.k];});
+  el("line",{x1:M.l,x2:W-M.r,y1:H-M.b,y2:H-M.b,stroke:"var(--axis)"},g);
+  let lastLX=-1e9;
+  starts.forEach(i=>{
+    const cx = per==="1m" ? x(i) : (x(i) + x((starts[starts.indexOf(i)+1]??N)-1))/2;
+    if(cx-lastLX<(narrow?28:34)) return; lastLX=cx;
+    if(per!=="1m") el("line",{x1:x(i)-step/2,x2:x(i)-step/2,y1:H-M.b,y2:H-M.b+4,stroke:"var(--axis)"},g);
+    const tx=el("text",{x:cx,y:H-M.b+17,"text-anchor":"middle","font-size":11.5,fill:"var(--ink3)"},g);
+    tx.textContent= per==="1m" ? dShort(D[i]) : MES[pd(D[i]).getMonth()];
+  });
+  // Brent primero (atrás), luego tasa y riesgo país encima
+  [2,1,0].forEach(k=>{ const d=IND[k];
+    const pts=[]; for(let i=S;i<N;i++) if(d.a[i]!=null) pts.push([x(i),y(k,d.a[i])]);
+    el("path",{d:smoothPath(pts),fill:"none",stroke:d.hex,"stroke-width":per==="all"?1.9:2.3,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+    const L=lastIdx(d.a); el("circle",{cx:x(L),cy:y(k,d.a[L]),r:4,fill:d.hex,stroke:"#fff","stroke-width":2},g);
+  });
+  const cross=el("line",{y1:M.t,y2:H-M.b,stroke:"#1A1A1A","stroke-width":1,opacity:0},svg);
+  const dots=IND.map(d=>el("circle",{r:5,fill:d.hex,stroke:"#fff","stroke-width":2,opacity:0},svg));
+  const hit=el("rect",{x:M.l-10,y:0,width:W-M.l-M.r+20,height:H-M.b,fill:"transparent",style:"cursor:crosshair"},svg);
+  const move=ev=>{
+    const r=svg.getBoundingClientRect(), px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*W/r.width;
+    let i=S+Math.round((px-M.l)/(W-M.l-M.r)*(n-1)); i=Math.max(S,Math.min(N-1,i));
+    const xi=x(i);
+    cross.setAttribute("x1",xi);cross.setAttribute("x2",xi);cross.setAttribute("opacity",.3);
+    IND.forEach((d,k)=>{const v=d.a[i]; if(v==null){dots[k].setAttribute("opacity",0);return}
+      dots[k].setAttribute("cx",xi);dots[k].setAttribute("cy",y(k,v));dots[k].setAttribute("opacity",1)});
+    let h=`<div class="d">${dLong(D[i])}${i===0?" · cierre de 2025":""}</div>`;
+    IND.forEach(d=>{const v=d.a[i];
+      if(v==null){ h+=`<div class="r" style="--c:${d.hex}"><span><i></i>${d.name}</span><b>—</b></div>`; return; }
+      h+=`<div class="r" style="--c:${d.hex}"><span><i></i>${d.name}</span><b>${d.lvl(i)}</b></div>`;
+      if(i>0) h+=`<div class="r m"><span style="padding-left:15px">en el año</span><span>${chgHtml(d,chg(d,i,0))}</span></div>`;
+    });
+    tt.innerHTML=h; tt.style.opacity=1;
+    const tw=tt.offsetWidth, cx=xi*r.width/W;
+    let left= cx+14+tw>r.width ? cx-tw-14 : cx+14; if(left<0) left=Math.max(0,(r.width-tw)/2);
+    tt.style.left=left+"px"; tt.style.top=(M.t+4)+"px";
+  };
+  const out=()=>{tt.style.opacity=0;cross.setAttribute("opacity",0);dots.forEach(d=>d.setAttribute("opacity",0))};
+  hit.addEventListener("mousemove",move); hit.addEventListener("touchstart",move,{passive:true});
+  hit.addEventListener("touchmove",move,{passive:true}); hit.addEventListener("mouseleave",out);
+}
+const draw=()=>drawSel();
+let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(draw,120)});
+draw();
+}
+</script>
+</body>
+</html>
