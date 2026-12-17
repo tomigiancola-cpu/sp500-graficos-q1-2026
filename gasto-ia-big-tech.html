@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gasto en IA de las Big Tech</title>
+<meta name="claude:search" content="Gráfico interactivo en español sobre la evolución trimestral de la inversión en inteligencia artificial (capex) de Microsoft, Amazon, Alphabet, Meta y Oracle entre 2022 y 2025. Líneas suavizadas con áreas en degradé por empresa o barras apiladas con el total, con tooltip por trimestre. Estilo de infografía periodística, pensado para embeber en una nota.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171c);--ink:light-dark(#14171f,#eef0f4);--mute:light-dark(#5c6370,#a2a8b3);--grid:light-dark(#eceef2,#262a33);--card:light-dark(#f4f6f9,#1e2128);--era:light-dark(#f7f9fc,#1a1d24);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:860px;margin:0 auto;padding:20px 16px 16px}
+.kick{font-size:13px;font-weight:600;color:var(--s1);margin:0 0 6px}
+h1{font-size:clamp(24px,4.4vw,34px);line-height:1.12;font-weight:800;margin:0 0 8px;letter-spacing:-.01em}
+.dek{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.dek b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(20px,3.6vw,28px);font-weight:800;line-height:1.15}
+.kpi b.up{color:var(--s3)}
+.kpi span{font-size:13px;color:var(--mute)}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child{grid-column:1/-1}}
+</style>
+<main>
+<p class="kick">Inversión en inteligencia artificial</p>
+<h1>Las Big Tech ya invierten en IA US$140.700 millones por trimestre, 3,7 veces más que en 2022</h1>
+<p class="dek">Más de la mitad de ese salto ocurrió en 2025: en apenas un año, el gasto trimestral conjunto de Microsoft, Amazon, Alphabet, Meta y Oracle creció <b>66%</b>.</p>
+<div class="kpis">
+ <div class="kpi"><b>US$140.700 M</b><span>Inversión conjunta, 4° trim. 2025</span></div>
+ <div class="kpi"><b>US$37.700 M</b><span>Inversión conjunta, 1° trim. 2022</span></div>
+ <div class="kpi"><b class="up">+66%</b><span>Crecimiento en el último año (4° trim. 2024 a 4° trim. 2025)</span></div>
+</div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:3px}
+.seg button{font:600 14px Inter,sans-serif;border:0;background:none;color:var(--mute);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.leg button{font:500 13px Inter,sans-serif;background:none;border:0;color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 2px;min-height:36px;transition:opacity .2s}
+.leg button[aria-pressed=false]{opacity:.35}
+.leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.wrap{position:relative}
+svg#c{width:100%;height:clamp(330px,54vw,460px);display:block;overflow:visible}
+svg text{font-family:Inter,sans-serif;fill:var(--mute);font-size:12px}
+svg .ln{transition:opacity .25s,stroke-width .25s}
+svg .ar{transition:opacity .25s}
+svg.dim .ln{opacity:.18}svg.dim .ar{opacity:0}
+svg.dim .ln.hot{opacity:1;stroke-width:4}svg.dim .ar.hot{opacity:1}
+svg .draw{animation:dr 1.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes dr{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+svg .fade{animation:fd 1s .6s both}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--grid);box-shadow:0 8px 24px #0002;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;opacity:0;transition:opacity .12s;min-width:190px;z-index:2}
+.tip h4{margin:0 0 4px;font-size:13px}
+.tip div{display:flex;justify-content:space-between;gap:14px}
+.tip i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.tip .tot{border-top:1px solid var(--grid);margin-top:4px;padding-top:4px;font-weight:700}
+.foot{font-size:13px;color:var(--mute);margin:14px 0 0}
+</style>
+<div class="bar">
+ <div class="seg" role="group" aria-label="Vista">
+  <button id="vLine" aria-pressed="true">Por empresa</button>
+  <button id="vBar" aria-pressed="false">Total</button>
+ </div>
+ <div class="leg" id="leg"></div>
+</div>
+<div class="wrap">
+ <svg id="c" role="img" aria-label="Gráfico de la inversión trimestral en IA de cinco grandes tecnológicas, 2022 a 2025"></svg>
+ <div class="tip" id="tip"></div>
+</div>
+<p class="foot"><b>Fuente:</b> Epoch AI / Visual Capitalist. En miles de millones de dólares.</p>
+</main>
+
+<script>
+{
+const Q=['T1 22','T2 22','T3 22','T4 22','T1 23','T2 23','T3 23','T4 23','T1 24','T2 24','T3 24','T4 24','T1 25','T2 25','T3 25','T4 25'];
+const QL=Q.map(q=>{const[t,y]=q.split(' ');return t.replace('T','')+'° trim. 20'+y});
+const S=[
+ {n:'Amazon',c:'--s2',v:[15.1,16.1,16.6,17.0,14.2,11.7,12.9,14.9,15.1,18.0,23.1,28.3,25.2,33.2,26.1,40.5]},
+ {n:'Microsoft',c:'--s1',v:[6.1,8.0,6.9,6.9,7.7,9.9,11.7,11.5,14.6,18.7,19.4,22.2,20.2,24.1,28.8,36.2]},
+ {n:'Alphabet',c:'--s3',v:[9.8,6.9,7.2,7.7,6.4,7.1,8.2,11.0,12.1,13.2,13.2,15.0,17.8,22.2,24.1,28.5]},
+ {n:'Meta',c:'--s4',v:[5.6,8.0,9.4,9.4,7.2,6.5,6.5,8.1,6.6,8.6,9.0,14.8,13.9,17.5,19.4,22.5]},
+ {n:'Oracle',c:'--s5',v:[1.1,1.5,1.8,2.4,2.7,1.9,1.4,1.1,1.8,2.8,2.4,4.3,6.1,11.2,9.8,13.0]}
+];
+S.forEach(s=>s.on=true);
+let view='line',animate=true;
+const svg=document.getElementById('c'),tip=document.getElementById('tip'),leg=document.getElementById('leg');
+const NS='http://www.w3.org/2000/svg';
+const fmt=v=>'US$'+Math.round(v*1000).toLocaleString('es-AR')+' M';
+const fmtB=v=>v.toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const col=s=>`var(${s.c})`;
+
+leg.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-pressed="true"><i style="background:${col(s)}"></i>${s.n}</button>`).join('');
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=S[b.dataset.i];
+ if(s.on&&S.filter(x=>x.on).length===1)return;s.on=!s.on;b.setAttribute('aria-pressed',s.on);draw()});
+leg.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&view==='line')focusS(S[b.dataset.i].n)});
+leg.addEventListener('pointerout',()=>focusS(null));
+function focusS(name){svg.classList.toggle('dim',!!name);svg.querySelectorAll('.ln,.ar').forEach(p=>p.classList.toggle('hot',p.dataset.n===name))}
+const setView=v=>{view=v;animate=true;document.getElementById('vLine').setAttribute('aria-pressed',v==='line');document.getElementById('vBar').setAttribute('aria-pressed',v==='bar');draw()};
+document.getElementById('vLine').addEventListener('click',()=>setView('line'));
+document.getElementById('vBar').addEventListener('click',()=>setView('bar'));
+
+// curva monótona: suave sin pasarse de los valores reales
+function smooth(P){
+ const n=P.length,s=[],t=[];
+ for(let i=0;i<n-1;i++)s.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));
+ for(let i=0;i<n;i++){if(i===0)t.push(s[0]);else if(i===n-1)t.push(s[n-2]);else t.push(s[i-1]*s[i]<=0?0:2*s[i-1]*s[i]/(s[i-1]+s[i]))}
+ let d='M'+P[0][0]+','+P[0][1];
+ for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;d+=`C${P[i][0]+h},${P[i][1]+t[i]*h} ${P[i+1][0]-h},${P[i+1][1]-t[i+1]*h} ${P[i+1][0]},${P[i+1][1]}`}
+ return d;
+}
+
+let geo=null;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;svg.innerHTML='';svg.classList.remove('dim');
+ const act=S.filter(s=>s.on);
+ const tot=Q.map((_,i)=>act.reduce((a,s)=>a+s.v[i],0));
+ const narrow=W<520;
+ const m={t:14,r:view==='line'?(narrow?92:116):12,b:44,l:36};
+ const iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const maxV=view==='line'?Math.max(...act.flatMap(s=>s.v)):Math.max(...tot);
+ const step=maxV>80?40:maxV>40?10:5;const top=Math.ceil(maxV*1.04/step)*step;
+ const y=v=>m.t+ih-v/top*ih;
+ const n=Q.length;
+ const x=view==='line'?(i=>m.l+i/(n-1)*iw):(i=>m.l+(i+.5)*iw/n);
+ const defs=el('defs',{});
+ act.forEach(s=>{const g=el('linearGradient',{id:'g'+s.n,x1:0,y1:0,x2:0,y2:1},defs);
+  el('stop',{offset:'0%','stop-color':col(s),'stop-opacity':.14},g);el('stop',{offset:'100%','stop-color':col(s),'stop-opacity':0},g)});
+ // era post GPT-4
+ const gx=view==='line'?x(4)+(x(5)-x(4))*.2:m.l+4.8*iw/n;
+ el('rect',{x:gx,y:m.t,width:m.l+iw-gx,height:ih,fill:'var(--era)'});
+ for(let v=0;v<=top;v+=step){el('line',{x1:m.l,x2:m.l+iw,y1:y(v),y2:y(v),stroke:'var(--grid)','stroke-width':1});
+  const t=el('text',{x:m.l-8,y:y(v)+4,'text-anchor':'end'});t.textContent=v;}
+ ['2022','2023','2024','2025'].forEach((yr,k)=>{
+  const a=view==='line'?x(k*4):m.l+k*4*iw/n, b=view==='line'?x(k*4+3):m.l+(k*4+4)*iw/n;
+  const t=el('text',{x:(a+b)/2,y:H-8,'text-anchor':'middle','font-weight':600,style:'fill:var(--ink)'});t.textContent=yr;
+ });
+ for(let i=0;i<n;i++){if(narrow&&i%2)continue;const t=el('text',{x:x(i),y:m.t+ih+16,'text-anchor':'middle','font-size':11});t.textContent='T'+(i%4+1);}
+ el('line',{x1:gx,x2:gx,y1:m.t+ih,y2:m.t,stroke:'var(--mute)','stroke-dasharray':'3 4'});
+ const g=el('text',{x:gx+8,y:m.t+14,style:'fill:var(--ink)','font-size':12,'font-weight':600});g.textContent='Llega GPT-4';
+ const g2=el('text',{x:gx+8,y:m.t+29,'font-size':12});g2.textContent='marzo 2023';
+
+ if(view==='line'){
+  const base=y(0);
+  act.slice().reverse().forEach(s=>{
+   const P=s.v.map((v,i)=>[x(i),y(v)]);const d=smooth(P);
+   const a=el('path',{d:d+`L${x(n-1)},${base}L${x(0)},${base}Z`,fill:`url(#g${s.n})`,class:'ar'+(animate?' fade':'')});a.dataset.n=s.n;
+  });
+  act.slice().reverse().forEach(s=>{
+   const P=s.v.map((v,i)=>[x(i),y(v)]);
+   const p=el('path',{d:smooth(P),fill:'none',stroke:col(s),'stroke-width':3,'stroke-linecap':'round',class:'ln'});p.dataset.n=s.n;
+   if(animate){const L=p.getTotalLength();p.style.setProperty('--len',L);p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.classList.add('draw')}
+   el('circle',{cx:x(n-1),cy:y(s.v[n-1]),r:5,fill:col(s),stroke:'var(--bg)','stroke-width':2.5,class:animate?'fade':''});
+  });
+  const L=act.map(s=>({s,yy:y(s.v[n-1])})).sort((a,b)=>a.yy-b.yy);
+  for(let k=1;k<L.length;k++)if(L[k].yy-L[k-1].yy<32)L[k].yy=L[k-1].yy+32;
+  L.forEach(({s,yy})=>{const gg=el('g',{class:animate?'fade':''});
+   const t=el('text',{x:x(n-1)+12,y:yy-2,style:'fill:var(--ink)','font-weight':700,'font-size':narrow?12:13},gg);t.textContent=s.n;
+   const t2=el('text',{x:x(n-1)+12,y:yy+13,'font-size':12},gg);t2.textContent='US$'+fmtB(s.v[n-1])+' mil M';});
+ }else{
+  const bw=Math.max(5,iw/n*.66);
+  for(let i=0;i<n;i++){let acc=0;const grp=el('g',{class:animate?'fade':'',style:animate?`animation-delay:${i*45}ms`:''});
+   act.slice().reverse().forEach((s,k)=>{const v=s.v[i];const y0=y(acc),y1=y(acc+v);acc+=v;const last=k===act.length-1;
+    const h=Math.max(0,y0-y1-2);
+    if(last){const r=Math.min(5,h,bw/2),X=x(i)-bw/2,Y=y1+1;
+     el('path',{d:`M${X},${Y+h}V${Y+r}Q${X},${Y} ${X+r},${Y}H${X+bw-r}Q${X+bw},${Y} ${X+bw},${Y+r}V${Y+h}Z`,fill:col(s)},grp)}
+    else el('rect',{x:x(i)-bw/2,y:y1+1,width:bw,height:h,fill:col(s)},grp);});
+  }
+  [0,n-1].forEach(i=>{const t=el('text',{x:x(i),y:y(tot[i])-8,'text-anchor':'middle',style:'fill:var(--ink)','font-weight':800,'font-size':13});t.textContent=fmtB(tot[i]);});
+ }
+ const hl=el('line',{x1:0,x2:0,y1:m.t,y2:m.t+ih,stroke:'var(--mute)','stroke-width':1,opacity:0,'stroke-dasharray':'2 3'});
+ const dots=view==='line'?act.map(s=>el('circle',{r:5,fill:col(s),stroke:'var(--bg)','stroke-width':2,opacity:0})):[];
+ geo={x,y,n,m,iw,act,tot,hl,dots,W};
+ animate=false;
+}
+function hover(ev){
+ if(!geo)return;const r=svg.getBoundingClientRect();const px=ev.clientX-r.left;
+ const {x,y,n,m,iw,act,tot,hl,dots,W}=geo;
+ if(px<m.l-10||px>m.l+iw+10){leave();return}
+ let i=0,best=1e9;for(let k=0;k<n;k++){const d=Math.abs(x(k)-px);if(d<best){best=d;i=k}}
+ hl.setAttribute('x1',x(i));hl.setAttribute('x2',x(i));hl.setAttribute('opacity',.7);
+ dots.forEach((d,k)=>{d.setAttribute('cx',x(i));d.setAttribute('cy',y(act[k].v[i]));d.setAttribute('opacity',1)});
+ const rows=act.slice().sort((a,b)=>b.v[i]-a.v[i]);
+ tip.innerHTML=`<h4>${QL[i]}</h4>`+rows.map(s=>`<div><span><i style="background:${col(s)}"></i>${s.n}</span><span>${fmt(s.v[i])}</span></div>`).join('')+`<div class="tot"><span>Total</span><span>${fmt(tot[i])}</span></div>`;
+ tip.style.opacity=1;const tw=tip.offsetWidth;let lx=x(i)+16;if(lx+tw>W)lx=x(i)-tw-16;if(lx<0)lx=0;
+ tip.style.left=lx+'px';tip.style.top=Math.max(0,ev.clientY-r.top-70)+'px';
+}
+function leave(){tip.style.opacity=0;if(geo){geo.hl.setAttribute('opacity',0);geo.dots.forEach(d=>d.setAttribute('opacity',0))}}
+svg.addEventListener('pointermove',hover);svg.addEventListener('pointerdown',hover);svg.addEventListener('pointerleave',leave);
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+</body>
+</html>
