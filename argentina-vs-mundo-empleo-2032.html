@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Empleo a 2032: Argentina vs. el mundo</title>
+<style>
+:root{--sube:#0b7a75;--baja:#b8432f;--dato:#24507f;--ink:#121820;--ink2:#56606b;--regla:#d3d8dd;--fondo:#fff;--titulo:Charter,"Bitstream Charter",Georgia,"Times New Roman",serif;--fuente:"Helvetica Neue",Helvetica,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--ink);font-family:var(--fuente)}
+figure{max-width:720px;margin:0 auto;padding:16px 14px 0;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink)}
+h1{font-family:var(--titulo);font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+#baj{font-size:15px;line-height:1.4;color:var(--ink2);margin:0 0 16px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#vis{display:flex;gap:24px;border-bottom:1px solid var(--regla)}
+#vis button{font-size:15px;min-height:44px;padding:8px 0;color:var(--ink2);border-bottom:3px solid transparent;margin-bottom:-1px}
+#vis button:hover{color:var(--ink)}
+#vis button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+button:focus-visible,.fila:focus-visible{outline:2px solid var(--dato);outline-offset:1px}
+.ley{display:flex;gap:20px;font-size:13px;color:var(--ink2);margin:14px 0 12px}
+.ley span{display:inline-flex;align-items:center;gap:7px}
+.mu{display:inline-flex;width:24px;height:10px}
+.mu i{flex:1}
+.ro{display:inline-block;width:10px;height:10px;background:var(--ink);transform:rotate(45deg)}
+.fila,.cols{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr) 62px 50px;column-gap:14px;align-items:center}
+.cols{font-size:12px;color:var(--ink2);text-align:right;height:22px}
+.cols>:first-child{visibility:hidden}
+.eje{position:relative;height:16px}
+.eje b{position:absolute;font-weight:400;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fila{min-height:50px;border-top:1px solid var(--regla);font-size:14.5px;line-height:1.28;cursor:default}
+.fila>span:first-child{padding:7px 0}
+.fila.on>span:first-child{font-weight:700}
+.pista{position:relative;align-self:stretch;min-height:50px}
+.gr{position:absolute;top:0;bottom:0;width:1px;background:var(--regla)}
+.cero{position:absolute;top:0;bottom:0;width:1px;background:var(--ink)}
+.bar{position:absolute;top:50%;height:18px;margin-top:-9px}
+.fila .ro{position:absolute;top:50%;margin:-5px 0 0 -5px;box-shadow:0 0 0 2px #fff}
+.na,.nm{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.na{font-size:18px;font-weight:700}
+.nm{font-size:15px;color:var(--ink2)}
+#det{border-top:1px solid var(--ink);font-size:15px;line-height:1.45;margin:0;padding:12px 0 0;min-height:58px}
+figcaption{font-size:12px;color:var(--ink2);padding:8px 0 12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:560px){
+figure{padding:12px 14px 0}h1{font-size:23px}#baj{font-size:14px;margin-bottom:10px}
+.fila,.cols{grid-template-columns:minmax(0,1fr) 58px 46px;column-gap:8px}
+.cols .eje{grid-column:1/-1;grid-row:2}
+.cols{height:auto;row-gap:6px;padding-bottom:4px}
+.fila{align-items:end;padding-top:8px}
+.fila>span:first-child{padding:0 0 2px}
+.fila .pista{grid-column:1/-1;grid-row:2;min-height:32px}
+.bar{height:14px;margin-top:-7px}
+#det{min-height:78px}}
+</style>
+</head>
+<body>
+<figure>
+<h1 id="tit"></h1>
+<p id="baj"></p>
+<div id="vis" role="group" aria-label="Elegir vista"></div>
+<div class="ley"><span><em class="mu" id="mu"></em>Argentina</span><span><em class="ro"></em>Promedio global</span></div>
+<div class="cols" aria-hidden="true"><span>.</span><div class="eje" id="eje"></div><span>Argentina</span><span>Global</span></div>
+<div id="graf"></div>
+<p id="det" aria-live="polite"></p>
+<figcaption>Fuente: Foro Económico Mundial, Future of Jobs Report 2027</figcaption>
+</figure>
+<script>
+const VISTAS=[
+{boton:'Ocupaciones',
+ titulo:'Qué ocupaciones crecerían y cuáles caerían hacia 2032: Argentina vs. el mundo',
+ bajada:'Variación neta de puestos que esperan los empleadores, en %',
+ min:-26,max:42,marcas:[-20,0,20,40],signo:true,
+ datos:[
+  ['Analistas y científicos de datos',24,25],
+  ['Especialistas en IA y aprendizaje automático',23,38],
+  ['Gerentes de ventas, cuentas y relaciones',11,14],
+  ['Gerentes de producto',6,11],
+  ['Asistentes administrativos',-9,-22],
+  ['Atención al cliente',-11,-16]]},
+{boton:'Empresas y capacitación',
+ titulo:'Contratación, habilidades y capacitación hacia 2032: Argentina vs. el mundo',
+ bajada:'Expectativas de los empleadores encuestados, en\u00a0%',
+ min:0,max:64,marcas:[0,20,40,60],signo:false,
+ datos:[
+  ['Empleadores que prevén ampliar su plantel',58,49],
+  ['Habilidades centrales que cambiarían',46,40],
+  ['Trabajadores que se capacitarían para seguir en su puesto',27,31],
+  ['Trabajadores que se capacitarían para ser reubicados',21,19],
+  ['Trabajadores que probablemente no recibirían la capacitación necesaria',16,14],
+  ['Puestos con cambio estructural',15,23]]}];
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let v=0,filas=[];
+const $=id=>document.getElementById(id);
+const nuevo=(p,tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
+const brecha=d=>Math.abs(d[1]-d[2]);
+const fmt=n=>(VISTAS[v].signo&&n>0?'+':n<0?'−':'')+Math.abs(n)+'%';
+const anima=(e,k,op)=>{if(!quieto&&e.animate)e.animate(k,{easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards',...op})};
+function elegir(f){
+ filas.forEach(q=>q.el.classList.toggle('on',q===f));
+ $('det').textContent=f.t;
+}
+function vista(){
+ const w=VISTAS[v],x=n=>(n-w.min)/(w.max-w.min)*100;
+ $('tit').textContent=w.titulo;$('baj').textContent=w.bajada;
+ const mu=$('mu');mu.textContent='';
+ (w.signo?['--baja','--sube']:['--dato']).forEach(c=>{nuevo(mu,'i').style.background=`var(${c})`});
+ $('eje').textContent='';w.marcas.forEach(n=>{nuevo($('eje'),'b','',w.signo&&n>0?'+'+n:n<0?'−'+-n:n).style.left=x(n)+'%'});
+ [...$('vis').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v));
+ $('graf').textContent='';
+ filas=[...w.datos].sort((p,q)=>q[1]-p[1]).map((d,i)=>{
+  const [n,a,m]=d,el=nuevo($('graf'),'div','fila'),c=!w.signo?'--dato':a<0?'--baja':'--sube';
+  el.tabIndex=0;el.setAttribute('role','img');
+  nuevo(el,'span','',n);
+  const p=nuevo(el,'div','pista');w.marcas.forEach(k=>{nuevo(p,'i','gr').style.left=x(k)+'%'});
+  const b=nuevo(p,'div','bar');
+  b.style.cssText=`left:${x(Math.min(a,0))}%;width:${Math.abs(x(a)-x(0))}%;background:var(${c});transform-origin:${a<0?'right':'left'}`;
+  anima(b,[{transform:'scaleX(0)'},{transform:'none'}],{duration:650,delay:i*50});
+  nuevo(p,'i','cero').style.left=x(0)+'%';
+  const r=nuevo(p,'em','ro');r.style.left=x(m)+'%';
+  anima(r,[{opacity:0},{opacity:1}],{duration:300,delay:400+i*50});
+  nuevo(el,'span','na',fmt(a)).style.color=`var(${c})`;
+  nuevo(el,'span','nm',fmt(m));
+  const g=brecha(d),t=`${n}: Argentina ${fmt(a)}, promedio global ${fmt(m)}. Diferencia: ${g}\u00a0${g===1?'punto':'puntos'}.`;
+  el.setAttribute('aria-label',t);
+  const f={d,el,t};
+  el.onmouseenter=()=>elegir(f);el.onfocus=()=>elegir(f);el.onclick=()=>elegir(f);
+  return f;
+ });
+ elegir(filas[0]);
+}
+VISTAS.forEach((w,i)=>{const b=nuevo($('vis'),'button','',w.boton);b.type='button';b.onclick=()=>{v=i;vista()}});
+vista();
+</script>
+</body>
+</html>
