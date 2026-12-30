@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compras del BCRA mes a mes en 2026</title>
+<style>
+  #bcra-widget, #bcra-widget * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { margin: 0; padding: 8px; background: #f0f2f5; }
+  #bcra-widget { font-family: Georgia, 'Times New Roman', serif; width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; color: #1a1a1a; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; padding: 14px 18px; }
+  #bcra-widget .bw-head { border-bottom: 2px solid #0a3d62; padding-bottom: 8px; margin-bottom: 10px; }
+  #bcra-widget .bw-kicker { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0a3d62; font-family: Arial, sans-serif; }
+  #bcra-widget .bw-title { font-size: 18px; font-weight: 700; line-height: 1.15; margin-top: 3px; color: #111; }
+  #bcra-widget .bw-date { font-size: 11px; color: #777; font-family: Arial, sans-serif; margin-top: 3px; }
+  #bcra-widget .bw-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  #bcra-widget .bw-kpi { background: #f5f7fa; border-radius: 5px; padding: 7px 10px; }
+  #bcra-widget .bw-kpi-lbl { font-size: 9px; color: #6b7785; text-transform: uppercase; letter-spacing: .04em; font-family: Arial, sans-serif; font-weight: 700; }
+  #bcra-widget .bw-kpi-val { font-size: 16px; font-weight: 700; color: #0a3d62; line-height: 1.1; margin-top: 2px; font-family: Arial, sans-serif; }
+  #bcra-widget .bw-kpi-sub { font-size: 10px; margin-top: 1px; font-weight: 700; font-family: Arial, sans-serif; }
+  #bcra-widget .bw-up { color: #1d9e75; } #bcra-widget .bw-down { color: #e24b4a; } #bcra-widget .bw-neutral { color: #6b7785; }
+  #bcra-widget .bw-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  #bcra-widget .bw-seg { display: inline-flex; background: #eef1f4; border-radius: 6px; padding: 2px; flex-wrap: wrap; }
+  #bcra-widget .bw-seg button { border: none; background: transparent; font-size: 11.5px; padding: 5px 11px; border-radius: 5px; cursor: pointer; color: #6b7785; font-family: Arial, sans-serif; font-weight: 600; transition: all .15s; }
+  #bcra-widget .bw-seg button.active { background: #fff; color: #0a3d62; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  #bcra-widget .bw-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  #bcra-widget .bw-lg { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 3px 9px; border-radius: 14px; border: 1px solid #dde2e8; cursor: pointer; color: #555; user-select: none; font-family: Arial, sans-serif; transition: opacity .15s; }
+  #bcra-widget .bw-lg.off { opacity: .35; }
+  #bcra-widget .bw-lg-dot { width: 10px; height: 10px; border-radius: 2px; }
+  #bcra-widget .bw-lg-line { width: 14px; border-top-width: 2.5px; border-top-style: solid; }
+  #bcra-widget .bw-chart { position: relative; width: 100%; flex: none; }
+  #bcra-widget .bw-chart svg { display:block; width:100%; height:auto; font-family: Arial, sans-serif; }
+  #bcra-widget .bw-tip { position:absolute; pointer-events:none; display:none; background:#fff; border:1px solid rgba(0,0,0,.12); border-radius:6px; padding:6px 9px; font:12px Arial,sans-serif; color:#333; box-shadow:0 2px 8px rgba(0,0,0,.12); white-space:nowrap; z-index:5; }
+  #bcra-widget .bw-foot { font-size: 10px; color: #999; margin-top: 8px; font-family: Arial, sans-serif; border-top: 1px solid #eee; padding-top: 6px; flex-shrink: 0; }
+  @media (max-width: 520px){ #bcra-widget .bw-title{font-size:15px;} #bcra-widget .bw-kpi-val{font-size:14px;} }
+</style>
+</head>
+<body>
+
+<div id="bcra-widget">
+  <div class="bw-head">
+    <div class="bw-kicker">Banco Central · Compras de divisas 2026</div>
+    <div class="bw-title" id="bw-title"></div>
+    <div class="bw-date" id="bw-date"></div>
+  </div>
+
+  <div class="bw-kpis" id="bw-kpis"></div>
+
+  <div class="bw-controls">
+    <div class="bw-seg" id="bw-seg">
+      <button class="active" data-freq="mes">Mes a mes</button>
+      <button data-freq="acum">Acumulado</button>
+    </div>
+  </div>
+
+  <div class="bw-legend" id="bw-legend"></div>
+  <div class="bw-chart"><div id="bw-svg" role="img" aria-label="Compras de divisas del BCRA mes a mes durante 2026"></div><div class="bw-tip" id="bw-tip"></div></div>
+  <div class="bw-foot">Fuente: elaboración propia en base a datos del BCRA y a “Objetivos y planes 2027” (BCRA). *Dic. con datos al 30/12. Compras mensuales según el detalle diario del BCRA; el acumulado oficial al 30/12 es u$s 17.136M.</div>
+</div>
+
+<script>
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  ▼▼▼  BLOQUE DE DATOS — EDITÁ SOLO ESTO  ▼▼▼                       ║
+   ║  Montos en millones de u$s.                                        ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+var BCRA = {
+  titulo: "Las compras del BCRA se concentraron en abril y mayo, y desde agosto el ritmo se moderó",
+  fecha:  "Datos al 30 de diciembre de 2026",
+  labels: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic*'],
+  compra: [1157,1555,1670,2769,2596,1418,2162,768,473,1395,517,651],
+  acum:   [1157,2712,4382,7151,9747,11165,13327,14095,14568,15963,16485,17136],
+  total:  17136,
+  pisoPrograma: 10000   // compras mínimas previstas en el programa (superadas en junio)
+};
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  ▲▲▲  FIN DEL BLOQUE DE DATOS  ▲▲▲                                ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+
+(function(){
+  var NAVY='#0a3d62', RED='#e24b4a', TICK='#73726c', GRID='rgba(0,0,0,0.07)';
+  var QCOL=['#e6900f','#b4610a','#f2b457','#f6d28f'], QNAME=['1T','2T','3T','4T'];
+  function n(v){ return Math.round(v).toLocaleString('es-AR'); }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  document.getElementById('bw-title').textContent=BCRA.titulo;
+  document.getElementById('bw-date').textContent=BCRA.fecha;
+
+  var c=BCRA.compra, prom=BCRA.total/12;
+  var iMax=c.indexOf(Math.max.apply(null,c)), iMin=c.indexOf(Math.min.apply(null,c));
+  var nm=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var kpis=[
+    { lbl:'Compras 2026', val:'u$s '+n(BCRA.total)+'M', sub:'promedio: u$s '+n(prom)+'M por mes', cls:'bw-up' },
+    { lbl:'Mejor mes', val:'u$s '+n(c[iMax])+'M', sub:nm[iMax], cls:'bw-up' },
+    { lbl:'Mes más bajo', val:'u$s '+n(c[iMin])+'M', sub:nm[iMin], cls:'bw-down' }
+  ];
+  document.getElementById('bw-kpis').innerHTML=kpis.map(function(x){
+    return '<div class="bw-kpi"><div class="bw-kpi-lbl">'+x.lbl+'</div><div class="bw-kpi-val">'+x.val+'</div><div class="bw-kpi-sub '+x.cls+'">'+x.sub+'</div></div>';
+  }).join('');
+
+  var freq='mes';
+  var legendEl=document.getElementById('bw-legend'), svgEl=document.getElementById('bw-svg'), tip=document.getElementById('bw-tip'), box=svgEl.parentNode;
+
+  function buildLegend(){
+    var h='';
+    if(freq==='mes'){
+      QNAME.forEach(function(q,i){ h+='<div class="bw-lg" style="cursor:default"><span class="bw-lg-dot" style="background:'+QCOL[i]+'"></span><span>'+q+'</span></div>'; });
+      h+='<div class="bw-lg" style="cursor:default"><span class="bw-lg-line" style="border-top-style:dashed;border-top-color:'+NAVY+'"></span><span>Promedio mensual</span></div>';
+    } else {
+      h+='<div class="bw-lg" style="cursor:default"><span class="bw-lg-line" style="border-top-color:'+NAVY+'"></span><span>Compras acumuladas</span></div>';
+      h+='<div class="bw-lg" style="cursor:default"><span class="bw-lg-line" style="border-top-style:dashed;border-top-color:'+RED+'"></span><span>Piso del programa (u$s 10.000M)</span></div>';
+    }
+    legendEl.innerHTML=h;
+  }
+
+  function render(){
+    var W=700,H=340,L=54,R=18,T=22,B=34, pw=W-L-R, ph=H-T-B, N=BCRA.labels.length, step=pw/N;
+    var isMes=(freq==='mes');
+    var vals=isMes?BCRA.compra:BCRA.acum;
+    var top=isMes?3000:18000, tickStep=isMes?500:3000;
+    function Y(v){ return T+ph-(v/top)*ph; }
+    function X(i){ return L+step*i+step/2; }
+    var o='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+    for(var t=0;t<=top;t+=tickStep){
+      o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="'+GRID+'"/>';
+      o+='<text x="'+(L-8)+'" y="'+(Y(t)+4)+'" text-anchor="end" font-size="11" fill="'+TICK+'">'+(isMes?n(t):(t/1000)+'k')+'</text>';
+    }
+    o+='<text transform="translate(12,'+(T+ph/2)+') rotate(-90)" text-anchor="middle" font-size="10" fill="'+TICK+'">'+(isMes?'Compras del mes':'Compras acumuladas')+' (u$sM)</text>';
+    BCRA.labels.forEach(function(lb,i){ o+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="'+TICK+'">'+esc(lb)+'</text>'; });
+    var halo='stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"';
+    if(isMes){
+      var bw=step*0.7;
+      vals.forEach(function(v,i){
+        var y=Y(v);
+        o+='<rect x="'+(X(i)-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+(T+ph-y)+'" rx="3" fill="'+QCOL[Math.floor(i/3)]+'"/>';
+      });
+      o+='<line x1="'+(X(0)-bw/2)+'" x2="'+(X(N-1)+bw/2)+'" y1="'+Y(prom)+'" y2="'+Y(prom)+'" stroke="'+NAVY+'" stroke-width="1.8" stroke-dasharray="6 4"/>';
+      vals.forEach(function(v,i){ o+='<text x="'+X(i)+'" y="'+(Y(v)-6)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#444" '+halo+'>'+n(v)+'</text>'; });
+    } else {
+      var pts=vals.map(function(v,i){ return X(i)+','+Y(v); }).join(' ');
+      o+='<polygon points="'+X(0)+','+Y(0)+' '+pts+' '+X(N-1)+','+Y(0)+'" fill="rgba(10,61,98,0.10)"/>';
+      o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(BCRA.pisoPrograma)+'" y2="'+Y(BCRA.pisoPrograma)+'" stroke="'+RED+'" stroke-width="1.8" stroke-dasharray="6 4"/>';
+      o+='<polyline points="'+pts+'" fill="none" stroke="'+NAVY+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+      vals.forEach(function(v,i){ o+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.2" fill="'+NAVY+'"/>'; });
+      [2,5,8,11].forEach(function(i){ o+='<text x="'+(i===11?X(i)-4:X(i))+'" y="'+(Y(vals[i])-10)+'" text-anchor="'+(i===11?'end':'middle')+'" font-size="10" font-weight="700" fill="#444" '+halo+'>'+n(vals[i])+'</text>'; });
+    }
+    BCRA.labels.forEach(function(lb,i){ o+='<rect data-i="'+i+'" x="'+(L+step*i)+'" y="'+T+'" width="'+step+'" height="'+ph+'" fill="transparent"/>'; });
+    o+='</svg>';
+    svgEl.innerHTML=o;
+    var rects=svgEl.querySelectorAll('rect[data-i]');
+    Array.prototype.forEach.call(rects,function(r){
+      r.addEventListener('mousemove',function(e){
+        var i=+r.getAttribute('data-i'), bb=box.getBoundingClientRect();
+        tip.innerHTML='<b>'+esc(BCRA.labels[i])+'</b><br>'+(isMes?'Compras del mes':'Compras acumuladas')+': u$s'+n(vals[i])+'M';
+        tip.style.display='block';
+        tip.style.left=Math.min(e.clientX-bb.left+12, bb.width-tip.offsetWidth-4)+'px';
+        tip.style.top=(e.clientY-bb.top-10-tip.offsetHeight)+'px';
+      });
+      r.addEventListener('mouseleave',function(){ tip.style.display='none'; });
+    });
+  }
+
+  document.getElementById('bw-seg').addEventListener('click', function(e){
+    if(e.target.tagName!=='BUTTON') return;
+    freq=e.target.getAttribute('data-freq');
+    var btns=e.currentTarget.children;
+    for(var i=0;i<btns.length;i++){ btns[i].className=(btns[i]===e.target?'active':''); }
+    buildLegend(); render();
+  });
+
+  buildLegend(); render();
+  function sendH(){ try{ parent.postMessage({ bcraHeight: document.documentElement.scrollHeight }, '*'); }catch(e){} }
+  sendH(); window.addEventListener('load', sendH); window.addEventListener('resize', sendH);
+})();
+</script>
+</body>
+</html>
